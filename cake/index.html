@@ -1,0 +1,2490 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>大蛋糕的学习日常</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%23ffd0e4'/%3E%3Ccircle cx='8' cy='6.2' r='1.4' fill='%23ffb703'/%3E%3Crect x='4.2' y='8' width='7.6' height='4' rx='0.8' fill='%23fff'/%3E%3C/svg%3E" />
+<style>
+  :root {
+    --bg0: #e4edf3;
+    --bg1: #f7f8f6;
+    --glow: rgba(255,255,255,0.75);
+    --fg: #1c2430;
+    --muted: #5e6e80;
+    --help: #5c6c7c;
+    --bezel: #fbfcfd;
+    --bezel-hi: rgba(255,255,255,0.9);
+    --shadow: rgba(40,60,90,0.14);
+    --chip-bg: rgba(255,255,255,0.5);
+    --chip-bd: rgba(28,36,48,0.16);
+    --chip-fg: #243140;
+    --chip-on: #1b2430;
+    --chip-on-fg: #f4f7fa;
+    --chip-hover: rgba(255,255,255,0.82);
+    --btn-bg: rgba(255,255,255,0.62);
+    --btn-bd: rgba(28,36,48,0.14);
+    --btn-hover: rgba(255,255,255,0.9);
+    color: var(--fg);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  body {
+    font-family: "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "WenQuanYi Micro Hei", "Liberation Sans", sans-serif;
+    background:
+      radial-gradient(980px 440px at 50% -8%, var(--glow), transparent 68%),
+      linear-gradient(180deg, var(--bg0), var(--bg1));
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  button, input { font-family: inherit; color: inherit; }
+  button { -webkit-tap-highlight-color: transparent; }
+  ::selection { background: rgba(120, 170, 210, 0.35); }
+  :focus { outline: none; }
+  :focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+
+  .app {
+    position: relative;
+    height: 100%;
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(12px, 1.8vh, 22px) clamp(32px, 3.6vw, 68px) clamp(8px, 1.3vh, 16px);
+  }
+  .toolbar {
+    flex: 0 0 auto;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    user-select: none;
+  }
+  .lockup {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+  }
+  h1 {
+    margin: 0;
+    min-width: 0;
+    font-size: clamp(22px, 2.05vw, 34px);
+    font-weight: 740;
+    letter-spacing: -0.035em;
+    white-space: nowrap;
+    line-height: 1;
+  }
+  .now {
+    display: flex;
+    align-items: baseline;
+    gap: clamp(20px, 2.2vw, 36px);
+    margin-left: 4px;
+    padding-left: 22px;
+    border-left: 1px solid var(--chip-bd);
+    min-width: 0;
+  }
+  .now .k { margin-bottom: 2px; }
+  .now .v {
+    font-size: clamp(16px, 1.35vw, 20px);
+    min-height: 0;
+  }
+  .now .v.time {
+    font-size: clamp(20px, 1.7vw, 26px);
+  }
+  .toggles {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .toggle {
+    height: 36px;
+    padding: 0 14px 0 11px;
+    border-radius: 999px;
+    border: 1.5px solid var(--btn-bd);
+    background: var(--btn-bg);
+    color: var(--fg);
+    font-size: 13.5px;
+    font-weight: 560;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.15s ease, background 0.35s ease, border-color 0.35s ease;
+  }
+  .toggle:hover { transform: translateY(-1px); background: var(--btn-hover); }
+  .toggle:active { transform: translateY(0) scale(0.985); }
+  #btnSound.waiting {
+    animation: soundpulse 1.4s ease-in-out infinite;
+  }
+  @keyframes soundpulse {
+    50% { box-shadow: 0 0 0 5px rgba(46, 196, 182, 0.28); }
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 99px;
+    background: #aeb8c2;
+    box-shadow: 0 0 0 3px rgba(140, 150, 160, 0.2);
+    flex: none;
+  }
+  .dot.teal { background: #14b8a2; box-shadow: 0 0 0 3px rgba(20, 184, 162, 0.24); }
+  .dot.orange { background: #f0a030; box-shadow: 0 0 0 3px rgba(240, 160, 48, 0.28); }
+
+  .grow { flex: 1 1 10px; min-height: 8px; }
+  .grow.b { flex: 0.7 1 8px; }
+  .grow.c { flex: 1.15 1 8px; }
+
+  .stage-wrap {
+    position: relative;
+    flex: 0 0 auto;
+    height: 45vh;
+    min-height: 0;
+    overflow: visible;
+  }
+  .stage {
+    height: 100%;
+    border-radius: 999px;
+    padding: 13px;
+    background: var(--bezel);
+    box-shadow:
+      0 16px 44px var(--shadow),
+      inset 0 1px 0 var(--bezel-hi);
+    overflow: hidden;
+    clip-path: inset(0 round 999px);
+  }
+  .stage-inner {
+    position: relative;
+    height: 100%;
+    border-radius: 999px;
+    overflow: hidden;
+    clip-path: inset(0 round 999px);
+    background: #d7dee6;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.14);
+    cursor: default;
+    user-select: none;
+    touch-action: none;
+    contain: paint;
+  }
+  .stage-inner.on-orb { cursor: grab; }
+  .stage-inner.on-orb.on-egg:not(.dragging) { cursor: pointer; }
+  .stage-inner.dragging { cursor: grabbing; }
+  .stage-inner canvas, #nearClip { pointer-events: none; }
+  #far, #near, #actor {
+    position: absolute;
+    top: 0;
+    left: 0;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    will-change: transform;
+  }
+  #far { z-index: 1; }
+  #actor { z-index: 4; }
+  #nearClip {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    clip-path: circle(0px at 50% 50%);
+  }
+  #glass {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 4;
+  }
+
+  .chips {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 12px;
+    user-select: none;
+    white-space: nowrap;
+  }
+  .chip {
+    flex: none;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1.5px solid var(--chip-bd);
+    background: var(--chip-bg);
+    color: var(--chip-fg);
+    font-size: 13.5px;
+    font-weight: 560;
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.45s ease, color 0.45s ease, border-color 0.45s ease, transform 0.15s ease;
+  }
+  .chip .ct,
+  .chip > span {
+    flex: none;
+    white-space: nowrap;
+  }
+  .chip .ct {
+    font-family: "Cascadia Mono", "Segoe UI Mono", "SF Mono", ui-monospace, "JetBrains Mono", "DejaVu Sans Mono", monospace;
+    font-weight: 560;
+    letter-spacing: 0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+  .chip:hover { transform: translateY(-1px); background: var(--chip-hover); }
+  .chip:active { transform: translateY(0) scale(0.985); }
+  .chip[aria-pressed="true"] {
+    background: var(--chip-on);
+    color: var(--chip-on-fg);
+    border-color: transparent;
+  }
+  .chip[aria-pressed="true"]:hover { filter: brightness(1.06); }
+
+  .z { position: relative; display: inline-block; }
+  .z::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 14%;
+    width: 1.35px;
+    height: 72%;
+    background: currentColor;
+    transform: translateX(-50%) rotate(26deg);
+    border-radius: 1px;
+    pointer-events: none;
+  }
+  .colon { display: inline-block; }
+  .colon.dim { opacity: 0.28; }
+
+  .k {
+    font-size: 11px;
+    font-weight: 680;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 6px;
+    white-space: nowrap;
+  }
+  .v {
+    font-size: clamp(18px, 1.55vw, 23px);
+    font-weight: 680;
+    letter-spacing: 0.01em;
+    line-height: 1.28;
+    min-height: 1.28em;
+    transition: opacity 0.22s ease;
+  }
+  .v.time {
+    font-family: "Cascadia Mono", "Segoe UI Mono", "SF Mono", ui-monospace, "JetBrains Mono", "DejaVu Sans Mono", monospace;
+    font-size: clamp(26px, 2.15vw, 34px);
+    font-weight: 520;
+    letter-spacing: 0.045em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+    font-feature-settings: "tnum" 1;
+  }
+  .v.time.tick { animation: numtick 0.14s linear; }
+  @keyframes numtick { 40% { opacity: 0.45; } }
+
+  footer {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 28px;
+    padding-right: min(160px, 18vw);
+  }
+  .corner {
+    position: absolute;
+    right: clamp(20px, 2.6vw, 56px);
+    bottom: clamp(8px, 1.2vh, 16px);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 6;
+    pointer-events: none;
+  }
+  #chatToggle {
+    pointer-events: auto;
+    height: 36px;
+    margin: 0;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1.5px solid var(--btn-bd);
+    background: var(--btn-bg);
+    color: var(--fg);
+    font-size: 13.5px;
+    font-weight: 560;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.15s ease, background 0.35s ease, border-color 0.35s ease, color 0.35s ease;
+  }
+  #chatToggle:hover { transform: translateY(-1px); background: var(--btn-hover); }
+  #chatToggle:active { transform: translateY(0) scale(0.985); }
+  #chatToggle[aria-expanded="true"] {
+    background: var(--chip-on);
+    color: var(--chip-on-fg);
+    border-color: transparent;
+  }
+  #chatToggle[aria-expanded="true"]:hover { filter: brightness(1.06); }
+  .chat-form {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 280px;
+    max-width: 36vw;
+    padding: 5px 5px 5px 8px;
+    border-radius: 999px;
+    border: 1.5px solid var(--btn-bd);
+    background: var(--btn-bg);
+    box-shadow: 0 10px 28px var(--shadow);
+    color: var(--fg);
+  }
+  .chat-form[hidden] { display: none; }
+  #chatClose,
+  #chatSend {
+    flex: none;
+    height: 28px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1.5px solid var(--btn-bd);
+    background: transparent;
+    color: var(--fg);
+    font-size: 12.5px;
+    font-weight: 560;
+    cursor: pointer;
+  }
+  #chatClose:hover { background: var(--btn-hover); }
+  #chatInput {
+    flex: 1;
+    min-width: 0;
+    height: 28px;
+    border: none;
+    background: transparent;
+    padding: 0 6px;
+    font-size: 13px;
+    color: var(--fg);
+    outline: none;
+  }
+  #chatSend {
+    background: var(--chip-on);
+    color: var(--chip-on-fg);
+    border-color: transparent;
+  }
+  #chatSend:hover { filter: brightness(1.06); }
+  #chatSend:disabled { opacity: 0.55; cursor: default; filter: none; }
+  .reply-clip {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    clip-path: circle(0px at 50% 50%);
+  }
+  .reply-bubble {
+    position: absolute;
+    min-width: 48px;
+    max-width: 160px;
+    padding: 6px 8px 7px;
+    background: #fffaf1;
+    color: #2a2018;
+    border: 2px solid #3d2414;
+    box-shadow: 2px 2px 0 rgba(40, 28, 16, 0.2);
+    font-size: 12px;
+    font-weight: 560;
+    line-height: 1.4;
+    word-break: break-word;
+    white-space: pre-wrap;
+  }
+  .reply-bubble[hidden] { display: none; }
+  .reply-tail {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: #fffaf1;
+    border-right: 2px solid #3d2414;
+    border-bottom: 2px solid #3d2414;
+    pointer-events: none;
+  }
+  .reply-bubble.tail-s .reply-tail {
+    left: 50%;
+    bottom: -6px;
+    transform: translateX(-50%) rotate(45deg);
+  }
+  .reply-bubble.tail-sw .reply-tail {
+    left: 10px;
+    bottom: -6px;
+    transform: rotate(45deg);
+  }
+  .reply-bubble.tail-se .reply-tail {
+    right: 10px;
+    bottom: -6px;
+    transform: rotate(45deg);
+  }
+  .reply-bubble.tail-w .reply-tail {
+    left: -6px;
+    top: 28%;
+    transform: rotate(135deg);
+  }
+  .reply-bubble.tail-e .reply-tail {
+    right: -6px;
+    top: 28%;
+    transform: rotate(-45deg);
+  }
+  .help {
+    margin: 0;
+    font-size: clamp(11.5px, 0.92vw, 13.5px);
+    line-height: 1.35;
+    color: var(--help);
+    white-space: nowrap;
+  }
+  .edition {
+    margin: 0;
+    flex: none;
+    font-family: "Segoe UI", "Liberation Sans", "PingFang SC", sans-serif;
+    font-size: 12px;
+    font-weight: 680;
+    letter-spacing: 0.06em;
+    font-variant-caps: normal;
+    color: var(--help);
+    white-space: nowrap;
+  }
+
+  @media (max-height: 820px) {
+    .stage-wrap { height: 43vh; }
+    .stage { padding: 11px; }
+    .chip { height: 36px; }
+    .k { margin-bottom: 4px; }
+  }
+  @media (max-height: 740px) {
+    .stage-wrap { height: 40vh; }
+    .toolbar { min-height: 44px; }
+    h1 { font-size: 22px; }
+    .chat-form { width: 230px; }
+  }
+</style>
+</head>
+<body>
+  <div class="app">
+    <header class="toolbar">
+      <div class="lockup">
+        <h1>大蛋糕的学习日常</h1>
+        <section class="now" aria-label="此刻">
+          <div class="mod">
+            <div class="k">时间</div>
+            <div class="v time" id="timeVal"><span class="z">0</span>8:11</div>
+          </div>
+          <div class="mod">
+            <div class="k">场景</div>
+            <div class="v" id="sceneVal">公寓晨光</div>
+          </div>
+        </section>
+      </div>
+      <div class="toggles">
+        <button type="button" class="toggle" id="btnSound" aria-pressed="true">
+          <i class="dot teal" aria-hidden="true"></i><span>声音开</span>
+        </button>
+        <button type="button" class="toggle looping" id="btnLoop" aria-pressed="true">
+          <i class="dot orange" aria-hidden="true"></i><span>暂停循环</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="grow a" aria-hidden="true"></div>
+
+    <div class="stage-wrap" id="stageWrap">
+      <div class="stage" id="stageShell">
+        <div class="stage-inner" id="stageInner" tabindex="0" role="slider" aria-label="时间玻璃球，左右拖动推进一天" aria-valuemin="0" aria-valuemax="1439" aria-valuenow="491" aria-valuetext="08:11 公寓晨光">
+          <canvas id="far" width="320" height="80" aria-hidden="true"></canvas>
+          <div id="nearClip">
+            <canvas id="near" width="320" height="80" aria-hidden="true"></canvas>
+          </div>
+          <canvas id="actor" width="360" height="160" aria-hidden="true"></canvas>
+          <canvas id="glass" aria-hidden="true"></canvas>
+          <div id="replyClip" class="reply-clip">
+            <div id="replyBubble" class="reply-bubble" hidden>
+              <i class="reply-tail" aria-hidden="true"></i>
+              <div id="replyText" class="reply-text" role="status" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grow b" aria-hidden="true"></div>
+
+    <nav class="chips" aria-label="一天中的站点">
+      <button type="button" class="chip" data-min="420" aria-pressed="true"><span class="ct"><span class="z">0</span>7:<span class="z">0</span><span class="z">0</span></span><span>早起</span></button>
+      <button type="button" class="chip" data-min="450" aria-pressed="false"><span class="ct"><span class="z">0</span>7:3<span class="z">0</span></span><span>公交</span></button>
+      <button type="button" class="chip" data-min="570" aria-pressed="false"><span class="ct"><span class="z">0</span>9:3<span class="z">0</span></span><span>到达教室</span></button>
+      <button type="button" class="chip" data-min="1110" aria-pressed="false"><span class="ct">18:3<span class="z">0</span></span><span>下课</span></button>
+      <button type="button" class="chip" data-min="1320" aria-pressed="false"><span class="ct">22:<span class="z">0</span><span class="z">0</span></span><span>到家</span></button>
+    </nav>
+
+    <div class="grow c" aria-hidden="true"></div>
+
+    <footer>
+      <p class="help" id="helpLine">点击页面任意处开启声音 · 拖动玻璃球推进时间，空格暂停循环，M 开关声音</p>
+      <p class="edition">大蛋糕 · 像素互动版</p>
+    </footer>
+
+    <aside class="corner" id="buddy" aria-label="对话">
+      <form id="chatForm" class="chat-form" hidden autocomplete="off">
+        <button type="button" id="chatClose">关闭</button>
+        <input id="chatInput" type="text" maxlength="2000" placeholder="说点什么…" autocomplete="off">
+        <button type="submit" id="chatSend">发送</button>
+      </form>
+      <button type="button" id="chatToggle" aria-expanded="false" aria-controls="chatForm">对话</button>
+    </aside>
+  </div>
+
+<script>
+'use strict';
+
+const WORLD_H = 80;
+  const HI = 2;
+const FLOOR = 60;
+const DAY_MS = 8 * 60 * 1000;
+const MIN_PER_MS = 1440 / DAY_MS;
+
+const ANCHORS = [
+  [0, 180],
+  [150, 720],
+  [330, 1180],
+  [400, 1360],
+  [420, 1500],
+  [432, 1600],
+  [442, 1880],
+  [448, 2240],
+  [450, 2800],
+  [510, 3350],
+  [570, 4000],
+  [780, 4450],
+  [990, 5000],
+  [1110, 5200],
+  [1180, 5600],
+  [1280, 5920],
+  [1320, 6120],
+  [1350, 6460],
+  [1360, 6780],
+  [1400, 6900],
+  [1440, 7100]
+];
+const WORLD_W = 7200;
+
+const BEATS = [
+  { t: 0,    scene: '深夜卧室',     lens: '梦里还在做题',         audio: '夜雨轻声 · 低音钢琴',   bed: 'piano' },
+  { t: 90,   scene: '深眠',         lens: '呼吸变得很长',         audio: '睡眠低鸣 · 软垫',       bed: 'pad' },
+  { t: 160,  scene: '凌晨梦境',     lens: '公式在星空里飘',       audio: '浅梦合成器 · 水晶盒',   bed: 'dream' },
+  { t: 300,  scene: '梦的边缘',     lens: '月亮停在窗外',         audio: '漂浮泛音 · 玻璃琴',     bed: 'dream' },
+  { t: 345,  scene: '天未亮',       lens: '被子里再赖一会',       audio: '黎明薄雾 · 软钢琴',     bed: 'harp' },
+  { t: 400,  scene: '闹钟将至',     lens: '今天的课在枕边排队',   audio: '预响嘀嗒 · 八音盒',     bed: 'box' },
+  { t: 420,  scene: '起床闹钟',     lens: '今天也要去上课',       audio: '清醒短句 · 八音盒',     bed: 'box' },
+  { t: 432,  scene: '回笼五分钟',   lens: '贪睡五分钟 · 被窝还暖', audio: '赖床哼鸣 · 木琴',       bed: 'wood' },
+  { t: 442,  scene: '简单早餐',     lens: '一口面包赶着出门',     audio: '水壶与盘子 · 电钢琴',   bed: 'epiano' },
+  { t: 450,  scene: '早高峰公交',   lens: '耳机里的世界变轻',     audio: '通勤律动 · 都市电钢',   bed: 'subway' },
+  { t: 530,  scene: '车厢摇晃',     lens: '扶手之间 · 窗外街景',  audio: '引擎低鸣 · 合成垫',     bed: 'subway' },
+  { t: 555,  scene: '到站下车',     lens: '校门口就在前面',       audio: '出站步伐 · 轻电钢',     bed: 'epiano' },
+  { t: 570,  scene: '白天教室',     lens: '笔记一行行铺开',       audio: '键盘轻响 · 教室安静',   bed: 'lofi' },
+  { t: 750,  scene: '午后教室',     lens: '阳光把桌面晒暖',       audio: '窗边轻风 · 电钢琴',     bed: 'epiano' },
+  { t: 990,  scene: '下午自习',     lens: '最后一节慢慢写完',     audio: '窗边轻风 · 电钢琴',     bed: 'epiano' },
+  { t: 1080, scene: '将尽的课',     lens: '再写完这页就下课',     audio: '收工前奏 · 柔爵士',     bed: 'jazz' },
+  { t: 1110, scene: '刚下课',       lens: '书包背上向校门走',     audio: '走廊脚步 · 柔爵士',     bed: 'jazz' },
+  { t: 1180, scene: '晚班公交',     lens: '车窗映着一天的课',     audio: '夜间电钢 · 城市余温',   bed: 'subway' },
+  { t: 1260, scene: '归途倒数',     lens: '还有几站 · 家在等',    audio: '想家节拍 · 音乐盒',     bed: 'box' },
+  { t: 1320, scene: '回到家中',     lens: '钥匙一转灯亮了',       audio: '归家独白 · 柔音钢琴',   bed: 'piano' },
+  { t: 1360, scene: '客厅夜色',     lens: '躺一会再看一眼笔记',   audio: '夜灯与手机 · 暖爵士',   bed: 'jazz' },
+  { t: 1400, scene: '关灯睡觉',     lens: '明天的课先放到明天',   audio: '熄灯残响 · 低音钢琴',   bed: 'piano' }
+];
+
+function T(bg0, bg1, glowA, fg, muted, bezel, shadow, shadowA, chip, chipA, chipBd, chipBdA, chipFg, chipOn, chipOnFg, chipHover, chipHoverA, btn, btnA, btnBd, btnBdA, btnHover, btnHoverA, help) {
+  return { bg0, bg1, glowA, fg, muted, bezel, shadow, shadowA, chip, chipA, chipBd, chipBdA, chipFg, chipOn, chipOnFg, chipHover, chipHoverA, btn, btnA, btnBd, btnBdA, btnHover, btnHoverA, help };
+}
+const NIGHT = T([20,27,46], [14,20,36], 0.18, [230,238,248], [147,162,184], [34,43,66], [0,0,0], 0.38, [255,255,255], 0.04, [230,238,248], 0.28, [215,224,238], [229,238,246], [22,28,44], [255,255,255], 0.1, [255,255,255], 0.06, [230,238,248], 0.22, [255,255,255], 0.12, [142,160,184]);
+const DAWN = T([229,224,214], [243,239,232], 0.7, [52,50,46], [111,106,98], [248,245,240], [80,70,50], 0.12, [255,255,255], 0.45, [52,50,46], 0.14, [52,48,44], [46,44,40], [247,244,239], [255,255,255], 0.75, [255,255,255], 0.6, [52,50,46], 0.12, [255,255,255], 0.88, [111,106,98]);
+const MORN = T([228,237,243], [247,248,246], 0.8, [28,36,48], [94,110,128], [251,252,253], [40,60,90], 0.14, [255,255,255], 0.5, [28,36,48], 0.16, [36,49,64], [27,36,48], [244,247,250], [255,255,255], 0.84, [255,255,255], 0.64, [28,36,48], 0.14, [255,255,255], 0.92, [92,108,124]);
+const AFT = T([244,234,220], [247,241,230], 0.55, [58,45,34], [125,106,88], [255,250,245], [90,60,30], 0.12, [255,255,255], 0.42, [58,45,34], 0.14, [58,45,34], [58,44,34], [255,250,245], [255,255,255], 0.72, [255,250,245], 0.62, [58,45,34], 0.12, [255,255,255], 0.88, [122,104,86]);
+const DUSK = T([198,176,168], [176,154,146], 0.28, [44,34,30], [94,74,68], [230,214,206], [60,30,24], 0.16, [255,248,244], 0.28, [44,34,30], 0.2, [44,34,30], [42,33,30], [248,241,234], [255,246,240], 0.42, [255,244,238], 0.38, [44,34,30], 0.16, [255,248,244], 0.55, [94,74,68]);
+
+const THEME_STOPS = [
+  { t: 0, c: NIGHT }, { t: 300, c: NIGHT }, { t: 348, c: DAWN }, { t: 400, c: DAWN },
+  { t: 428, c: MORN }, { t: 690, c: MORN }, { t: 780, c: AFT }, { t: 940, c: AFT },
+  { t: 1110, c: DUSK }, { t: 1180, c: DUSK }, { t: 1320, c: NIGHT }, { t: 1440, c: NIGHT }
+];
+
+const stageInner = document.getElementById('stageInner');
+const far = document.getElementById('far');
+const near = document.getElementById('near');
+const actor = document.getElementById('actor');
+const nearClip = document.getElementById('nearClip');
+const glass = document.getElementById('glass');
+const farCtx = far.getContext('2d', { alpha: false });
+const actorCtx = actor.getContext('2d', { alpha: true });
+const ACTOR_W = 180;
+const nearCtx = near.getContext('2d', { alpha: true });
+const glassCtx = glass.getContext('2d', { alpha: true });
+const timeVal = document.getElementById('timeVal');
+const sceneVal = document.getElementById('sceneVal');
+const btnSound = document.getElementById('btnSound');
+const btnLoop = document.getElementById('btnLoop');
+const chips = Array.from(document.querySelectorAll('.chip'));
+
+const worldCanvas = document.createElement('canvas');
+worldCanvas.width = WORLD_W;
+worldCanvas.height = WORLD_H;
+const wctx = worldCanvas.getContext('2d', { alpha: false });
+
+const windows = [];
+const stars = [];
+
+let cssW = 800, cssH = 300, visW = 300, bmpW = 301, pxSize = 4, glassDpr = 1;
+let time = 7 * 60 + 30;
+let playing = true;
+let soundOn = true;
+let dragging = false;
+let dragDx = 0;
+let anim = null;
+let lastTs = 0;
+let shownBeat = -1;
+let fadeGen = 0;
+let lastMinute = -1;
+let colonDim = false;
+let intro = { active: true, i: 0, phase: 'hold', t0: 0 };
+
+const qs = new URLSearchParams(location.search);
+if (qs.has('t')) time = ((parseFloat(qs.get('t')) % 1440) + 1440) % 1440;
+if (qs.get('pause') === '1') playing = false;
+if (qs.get('nointro') === '1' || qs.has('t')) intro.active = false;
+
+function mod(m) { return ((m % 1440) + 1440) % 1440; }
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function worldX(mins) {
+  const m = mod(mins);
+  let i = 0;
+  while (i < ANCHORS.length - 1 && m >= ANCHORS[i + 1][0]) i++;
+  const a = ANCHORS[i];
+  const b = ANCHORS[Math.min(i + 1, ANCHORS.length - 1)];
+  const u = b[0] === a[0] ? 0 : (m - a[0]) / (b[0] - a[0]);
+  return a[1] + (b[1] - a[1]) * u;
+}
+function beatAt(mins) {
+  const m = mod(mins);
+  let idx = 0;
+  for (let i = 0; i < BEATS.length; i++) {
+    if (m >= BEATS[i].t) idx = i;
+    else break;
+  }
+  return { beat: BEATS[idx], idx };
+}
+function chipIndex(m) {
+  m = mod(m);
+  if (m >= 420 && m < 450) return 0;
+  if (m >= 450 && m < 570) return 1;
+  if (m >= 570 && m < 1110) return 2;
+  if (m >= 1110 && m < 1320) return 3;
+  return 4;
+}
+function poseFor(m) {
+  m = mod(m);
+  if (m >= 1400 || m < 160) return 'sleep';
+  if (m < 345) return 'dream';
+  if (m < 420) return 'sleep';
+  if (m < 432) return 'alarm';
+  if (m < 442) return 'ready';
+  if (m < 448) return 'coffee';
+  if (m < 450) return 'ready';
+  if (m < 570) return 'bus';
+  if (m < 1110) return 'type';
+  if (m < 1180) return 'ready';
+  if (m < 1320) return 'bus';
+  if (m < 1360) return 'drop';
+  if (m < 1400) return 'phonebed';
+  return 'sleep';
+}
+function lerp(a, b, t) { return a + (b - a) * t; }
+function lerpC(a, b, t) { return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; }
+function rgb(c) { return 'rgb(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ')'; }
+function rgba(c, a) { return 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + a + ')'; }
+function mixTheme(a, b, t) {
+  const num = ['glowA', 'shadowA', 'chipA', 'chipBdA', 'chipHoverA', 'btnA', 'btnBdA', 'btnHoverA'];
+  const col = ['bg0', 'bg1', 'fg', 'muted', 'bezel', 'shadow', 'chip', 'chipBd', 'chipFg', 'chipOn', 'chipOnFg', 'chipHover', 'btn', 'btnBd', 'btnHover', 'help'];
+  const o = {};
+  for (const k of num) o[k] = lerp(a[k], b[k], t);
+  for (const k of col) o[k] = lerpC(a[k], b[k], t);
+  return o;
+}
+function themeAt(mins) {
+  const m = mod(mins);
+  let i = 0;
+  while (i < THEME_STOPS.length - 1 && m >= THEME_STOPS[i + 1].t) i++;
+  const A = THEME_STOPS[i];
+  const B = THEME_STOPS[Math.min(i + 1, THEME_STOPS.length - 1)];
+  const span = (B.t - A.t) || 1;
+  let u = Math.max(0, Math.min(1, (m - A.t) / span));
+  u = u * u * (3 - 2 * u);
+  return mixTheme(A.c, B.c, u);
+}
+function easeIO(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+
+function orbGeom() {
+  const r = Math.max(40, cssH * 0.385);
+  const pad = r + 8;
+  const span = Math.max(1, cssW - pad * 2);
+  const x = pad + (mod(time) / 1440) * span;
+  return { x, y: cssH * 0.5, r, pad };
+}
+
+function px(ctx, x, y, w, h, c) {
+  if (w <= 0 || h <= 0) return;
+  ctx.fillStyle = c;
+  ctx.fillRect(x | 0, y | 0, w | 0, h | 0);
+}
+function shadeHex(hex, d) {
+  const n = parseInt(hex.slice(1), 16);
+  const ch = (v) => Math.max(0, Math.min(255, v));
+  const r = ch((n >> 16) + d), g = ch(((n >> 8) & 255) + d), b = ch((n & 255) + d);
+  return '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
+}
+function fillCircle(ctx, cx, cy, r, color) {
+  ctx.fillStyle = color;
+  for (let y = -r; y <= r; y++) {
+    const w = Math.floor(Math.sqrt(r * r - y * y));
+    ctx.fillRect((cx - w) | 0, (cy + y) | 0, w * 2 + 1, 1);
+  }
+}
+function room(ctx, x0, x1, wall, floor, opt) {
+  opt = opt || {};
+  px(ctx, x0, 0, x1 - x0, FLOOR, wall);
+  px(ctx, x0, 0, x1 - x0, 5, opt.ceil || shadeHex(wall, -18));
+  px(ctx, x0, FLOOR - 3, x1 - x0, 3, opt.base || shadeHex(wall, -28));
+  px(ctx, x0, FLOOR, x1 - x0, WORLD_H - FLOOR, floor);
+  if (opt.planks) {
+    const line = opt.plankLine || shadeHex(floor, -18);
+    for (let y = FLOOR + 5; y < WORLD_H; y += 5) px(ctx, x0, y, x1 - x0, 1, line);
+  } else if (opt.carpet) {
+    const line = opt.carpet;
+    for (let y = FLOOR + 4; y < WORLD_H; y += 5) px(ctx, x0, y, x1 - x0, 1, line);
+  }
+}
+function addWindow(x, y, w, h, mode) { windows.push({ x, y, w, h, mode }); }
+function addStars(x, y, w, h, n, seed) {
+  let s = seed;
+  for (let i = 0; i < n; i++) {
+    s = (s * 1103515245 + 12345) >>> 0;
+    const sx = x + 2 + (s % Math.max(1, w - 4));
+    s = (s * 1103515245 + 12345) >>> 0;
+    const sy = y + 2 + (s % Math.max(1, h - 4));
+    stars.push({ x: sx, y: sy, p: (s % 628) / 100 });
+  }
+}
+function frameWin(ctx, x, y, w, h, sky, frame) {
+  px(ctx, x, y, w, h, frame);
+  px(ctx, x + 2, y + 2, w - 4, h - 4, sky);
+  px(ctx, x + ((w / 2) | 0) - 1, y + 2, 2, h - 4, frame);
+  px(ctx, x + 2, y + ((h / 2) | 0) - 1, w - 4, 2, frame);
+  px(ctx, x + 3, y + 3, 2, Math.max(3, (h / 3) | 0), 'rgba(255,255,255,0.7)');
+}
+
+function paintWorld() {
+  wctx.imageSmoothingEnabled = false;
+  wctx.fillStyle = '#141826';
+  wctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+  // Night sleep + lights-out share a dark bedroom language at both ends of the strip.
+  room(wctx, 0, 520, '#1a2444', '#2a241c', { ceil: '#10182e', base: '#12182c', planks: true, plankLine: '#201a16' });
+  room(wctx, 6400, WORLD_W, '#1a2444', '#2a241c', { ceil: '#10182e', base: '#12182c', planks: true, plankLine: '#201a16' });
+  for (const base of [0, 6420]) {
+    px(wctx, base + 18, 18, 22, 42, '#243056');
+    px(wctx, base + 28, 20, 1, 38, '#182038');
+    frameWin(wctx, base + 70, 10, 36, 28, '#0c1224', '#8ea2c4');
+    frameWin(wctx, base + 130, 12, 28, 24, '#0c1224', '#8ea2c4');
+    addWindow(base + 72, 12, 32, 24, 'night');
+    addWindow(base + 132, 14, 24, 20, 'night');
+    addStars(base + 72, 12, 32, 24, 7, 11 + base);
+    addStars(base + 132, 14, 24, 20, 4, 29 + base);
+    px(wctx, base + 200, 22, 16, 10, '#2c3a62');
+    px(wctx, base + 204, 26, 8, 4, '#415080');
+  }
+
+  // Dream
+  room(wctx, 460, 1100, '#2a2348', '#3c3664', { ceil: '#1a1636', base: '#241e40' });
+  fillCircle(wctx, 760, 20, 11, '#f6efc0');
+  fillCircle(wctx, 766, 18, 9, '#2a2348');
+  for (let x = 500; x < 1060; x += 54) {
+    px(wctx, x, 34, 20, 4, '#3c4878');
+    px(wctx, x + 4, 32, 12, 3, '#4d5a8c');
+    px(wctx, x + 8, 38, 16, 3, '#343e6c');
+  }
+  addStars(500, 8, 520, 28, 18, 77);
+
+  // Dawn bedroom
+  room(wctx, 1000, 1500, '#d5dde8', '#d7b48a', { ceil: '#c5d0de', base: '#b7c3d2', planks: true, plankLine: '#c49a68' });
+  frameWin(wctx, 1080, 10, 40, 30, '#f6c9a4', '#f7f4ee');
+  frameWin(wctx, 1140, 12, 30, 26, '#fbe3c0', '#f7f4ee');
+  px(wctx, 1072, 10, 6, 32, '#f3b7c6');
+  px(wctx, 1172, 12, 5, 26, '#f3b7c6');
+  px(wctx, 1220, 28, 14, 12, '#7dba6a');
+  px(wctx, 1224, 24, 6, 6, '#8dce78');
+  px(wctx, 1218, 40, 16, 8, '#d07a52');
+  fillCircle(wctx, 1096, 20, 4, '#fff4d2');
+
+  // Morning sun bedroom (alarm / snooze)
+  room(wctx, 1360, 1720, '#f0d3b0', '#e0a15c', { ceil: '#e7c49a', base: '#d7b088', planks: true, plankLine: '#c4843e' });
+  frameWin(wctx, 1420, 9, 42, 30, '#8fd4f2', '#fffaf4');
+  frameWin(wctx, 1484, 11, 30, 26, '#b7e4f8', '#fffaf4');
+  px(wctx, 1412, 9, 7, 34, '#f2a3b8');
+  px(wctx, 1514, 11, 6, 28, '#f2a3b8');
+  px(wctx, 1560, 26, 18, 22, '#6b8f5a');
+  px(wctx, 1566, 20, 8, 8, '#86b86c');
+  px(wctx, 1558, 46, 20, 8, '#c86b45');
+  px(wctx, 1620, 18, 22, 16, '#f7f1e4');
+  px(wctx, 1622, 20, 18, 12, '#d5ecf4');
+  fillCircle(wctx, 1436, 18, 4, '#fff6cf');
+  // sunlight patch
+  px(wctx, 1448, FLOOR + 2, 26, 14, 'rgba(255,220,140,0.45)');
+
+  // Kitchen
+  room(wctx, 1680, 2140, '#f6e6d2', '#e7c39a', { ceil: '#ead8c0', base: '#dcc4a4' });
+  px(wctx, 1700, 28, 200, 18, '#fbf6ee');
+  px(wctx, 1700, 44, 200, 8, '#e7d3b8');
+  for (let x = 1708; x < 1880; x += 16) {
+    px(wctx, x, 30, 12, 12, x % 32 ? '#8fd0c8' : '#f2c2d0');
+    px(wctx, x + 2, 36, 8, 2, 'rgba(255,255,255,0.5)');
+  }
+  px(wctx, 1900, 22, 28, 28, '#3e4652');
+  px(wctx, 1904, 26, 20, 10, '#9fd8ea');
+  px(wctx, 1908, 40, 12, 4, '#2c3138');
+  px(wctx, 1960, 16, 34, 22, '#d7ecf6');
+  px(wctx, 1964, 20, 26, 14, '#c5e4a4');
+  frameWin(wctx, 1760, 8, 34, 18, '#9ad7f0', '#fffaf3');
+  // hidden-in-plain-sight counter run
+  px(wctx, 1688, FLOOR - 14, 220, 12, '#f7f1e6');
+  px(wctx, 1688, FLOOR - 14, 220, 3, '#fffaf4');
+
+  // Entry / mirror
+  room(wctx, 2060, 2460, '#f3e2cf', '#d7a36e', { ceil: '#e6d0b4', base: '#c9a27e', planks: true, plankLine: '#c08848' });
+  px(wctx, 2100, 12, 26, 48, '#7a4e34');
+  px(wctx, 2103, 15, 20, 42, '#9a6846');
+  px(wctx, 2118, 36, 2, 2, '#f0c85a');
+  px(wctx, 2106, 18, 10, 14, '#d5efe4');
+  px(wctx, 2160, 16, 22, 30, '#f7f4ee');
+  px(wctx, 2163, 19, 16, 24, '#cfe7f2');
+  px(wctx, 2168, 24, 6, 8, '#3c84d4');
+  px(wctx, 2220, 20, 4, 28, '#c2a48a');
+  px(wctx, 2216, 22, 12, 8, '#3c84d4');
+  px(wctx, 2230, 24, 10, 8, '#2c3548');
+  px(wctx, 2288, FLOOR - 8, 8, 6, '#2a241e');
+  px(wctx, 2300, FLOOR - 6, 7, 5, '#d8d2c8');
+  px(wctx, 2340, 30, 12, 18, '#3aaa62');
+  px(wctx, 2338, 46, 16, 10, '#d06a45');
+
+  // Station mouth
+  room(wctx, 2400, 2680, '#d9e2ea', '#c5ced6', { ceil: '#c5d0da', base: '#b7c2cc' });
+  for (let x = 2420; x < 2660; x += 22) {
+    px(wctx, x, 14, 14, 36, '#f4f7fa');
+    px(wctx, x + 2, 18, 10, 28, '#9fb4c6');
+    px(wctx, x + 6, 18, 2, 28, '#e8eef3');
+  }
+  px(wctx, 2480, FLOOR - 2, 80, 3, '#e6c34a');
+  px(wctx, 2588, 8, 40, 10, '#16324a');
+  px(wctx, 2594, 11, 28, 4, '#f2c14e');
+
+  // Morning bus
+  paintBus(2680, 3600, false);
+  // A short lobby into the office
+  room(wctx, 3520, 3780, '#e7eef5', '#d5dde4', { ceil: '#d5e0ea', base: '#c5d0da' });
+  px(wctx, 3580, 8, 8, FLOOR - 8, '#f7f4ee');
+  px(wctx, 3660, 8, 8, FLOOR - 8, '#f7f4ee');
+  px(wctx, 3590, 20, 70, 28, '#d5e6f2');
+
+  // Classroom stays daytime until 18:30 (world x 5200)
+  paintClassroom(3700, 5200);
+
+  // Evening station + subway, only after 18:30
+  room(wctx, 5200, 5340, '#2a3348', '#323844', { ceil: '#1c2436', base: '#3a3428' });
+  px(wctx, 5220, FLOOR - 1, 120, 2, '#e6c34a');
+  paintBus(5280, 6000, true);
+
+  // Home entry
+  room(wctx, 5900, 6280, '#243458', '#3a3128', { ceil: '#1a243e', base: '#1c2844', planks: true, plankLine: '#2a241c' });
+  px(wctx, 5960, 10, 28, 50, '#6b4632');
+  px(wctx, 5963, 13, 22, 44, '#8a5c40');
+  px(wctx, 5978, 36, 2, 2, '#f2c14e');
+  px(wctx, 5966, 16, 12, 14, '#1a2848');
+  addWindow(5966, 16, 12, 14, 'night');
+  px(wctx, 6020, 18, 18, 30, '#2c3c64');
+  px(wctx, 6048, FLOOR - 8, 10, 6, '#241c18');
+  px(wctx, 6064, FLOOR - 6, 8, 5, '#d8d4cc');
+  px(wctx, 6100, 24, 14, 22, '#2f6a4e');
+  px(wctx, 6098, 44, 18, 12, '#c86a48');
+
+  // Living room
+  room(wctx, 6220, 6680, '#1c2a4e', '#3a3128', { ceil: '#152038', base: '#14203a', planks: true, plankLine: '#2a241c' });
+  frameWin(wctx, 6260, 10, 34, 26, '#0c1224', '#9eb0cc');
+  frameWin(wctx, 6310, 12, 26, 22, '#0c1224', '#9eb0cc');
+  addWindow(6262, 12, 30, 22, 'night');
+  addWindow(6312, 14, 22, 18, 'night');
+  addStars(6262, 12, 30, 22, 6, 90);
+  addStars(6312, 14, 22, 18, 4, 91);
+  // bookshelf
+  px(wctx, 6400, 16, 22, 36, '#3a2a22');
+  const bookColors = ['#e15a4a', '#f2c14e', '#3c84d4', '#3aaa62', '#f2a3b8', '#8fd0c8'];
+  for (let i = 0; i < 6; i++) px(wctx, 6403 + i * 3, 20 + (i % 2), 2, 14, bookColors[i]);
+  for (let i = 0; i < 6; i++) px(wctx, 6403 + i * 3, 36, 2, 12, bookColors[5 - i]);
+  // sideboard
+  px(wctx, 6460, FLOOR - 16, 40, 14, '#6a4634');
+  px(wctx, 6464, FLOOR - 22, 8, 6, '#f2c14e');
+
+  // Late night bedroom, painted last so it closes the loop toward midnight.
+  room(wctx, 6680, WORLD_W, '#1a2444', '#2a241c', { ceil: '#10182e', base: '#12182c', planks: true, plankLine: '#201a16' });
+  frameWin(wctx, 6760, 10, 36, 28, '#0c1224', '#8ea2c4');
+  frameWin(wctx, 6820, 12, 28, 24, '#0c1224', '#8ea2c4');
+  addWindow(6762, 12, 32, 24, 'night');
+  addWindow(6822, 14, 24, 20, 'night');
+  addStars(6762, 12, 32, 24, 6, 140);
+  addStars(6822, 14, 24, 20, 4, 141);
+  px(wctx, 6900, 20, 20, 38, '#243056');
+
+  for (const x of [500, 1040, 1680, 2080, 2420, 3520, 5200, 5920, 6240]) {
+    px(wctx, x, 0, 8, FLOOR, '#241c18');
+    px(wctx, x + 2, 6, 4, FLOOR - 8, '#3a2e28');
+  }
+}
+
+function paintBus(x0, x1, night) {
+  const wall = night ? '#1b2438' : '#3a5a78';
+  const fl = night ? '#2c3342' : '#4a5a6e';
+  room(wctx, x0, x1, wall, fl, { ceil: night ? '#12192a' : '#2a4860', base: night ? '#141b2a' : '#2c3e52' });
+  // aisle
+  px(wctx, x0, FLOOR + 1, x1 - x0, 2, night ? '#3a4454' : '#c5ced6');
+  for (let x = x0 + 6; x < x1 - 10; x += 78) {
+    // large bus window
+    px(wctx, x, 8, 48, 28, night ? '#101820' : '#d8e6f0');
+    px(wctx, x + 2, 10, 44, 24, night ? '#070c16' : '#7eb8d8');
+    addWindow(x + 2, 10, 44, 24, night ? 'tunnel-night' : 'tunnel-day');
+    if (night) addStars(x + 4, 12, 40, 16, 5, x);
+    // pillar between windows
+    px(wctx, x + 48, 8, 6, FLOOR - 10, night ? '#161e2c' : '#d0d8e0');
+    // seat
+    const seat = night ? '#6d527c' : '#d45a4a';
+    const seatHi = night ? '#8c71a0' : '#e8887a';
+    px(wctx, x + 4, FLOOR - 16, 36, 10, seat);
+    px(wctx, x + 4, FLOOR - 18, 36, 4, seatHi);
+    px(wctx, x + 4, FLOOR - 8, 36, 3, shadeHex(seat, -30));
+    // handrail
+    px(wctx, x + 22, 4, 2, 14, '#d5dee6');
+    px(wctx, x + 20, 16, 6, 2, '#d5dee6');
+  }
+  // destination board near start of the car
+  px(wctx, x0 + 10, 4, 36, 8, night ? '#101820' : '#16324a');
+  px(wctx, x0 + 14, 6, 28, 4, '#f2c14e');
+  for (let x = x0; x < x1; x += 12) px(wctx, x, FLOOR + 6, 6, 2, night ? '#242b38' : '#3a485c');
+}
+
+function paintClassroom(x0, x1) {
+  room(wctx, x0, x1, '#e8eef4', '#d2c4a8', { ceil: '#dce4ec', base: '#c4b898', carpet: '#d8cbb0' });
+  for (let x = x0; x < x1; x += 80) {
+    const sky = '#7ec8ee', tree = '#3a8a52';
+    // window looking at campus — daytime throughout, night starts after 18:30
+    px(wctx, x + 6, 6, 36, 26, '#f7f9fb');
+    px(wctx, x + 8, 8, 32, 22, sky);
+    px(wctx, x + 10, 20, 10, 10, tree);
+    px(wctx, x + 14, 16, 6, 8, '#4aaa62');
+    px(wctx, x + 24, 22, 12, 8, tree);
+    px(wctx, x + 22, 8, 2, 22, '#f7f9fb');
+    // blackboard every other bay
+    if (((x / 80) | 0) % 2 === 0) {
+      px(wctx, x + 46, 8, 28, 18, '#2a5a48');
+      px(wctx, x + 48, 10, 24, 14, '#1e4a3a');
+      px(wctx, x + 50, 14, 10, 2, '#d5e8c8');
+      px(wctx, x + 50, 18, 16, 2, '#d5e8c8');
+      px(wctx, x + 58, 28, 6, 4, '#c8a878');
+    } else {
+      // bookshelf / posters
+      px(wctx, x + 48, 10, 22, 20, '#6a4634');
+      const bookColors = ['#e15a4a', '#f2c14e', '#3c84d4', '#3aaa62', '#f2a3b8'];
+      for (let i = 0; i < 5; i++) px(wctx, x + 50 + i * 4, 12, 3, 8, bookColors[i]);
+      for (let i = 0; i < 5; i++) px(wctx, x + 50 + i * 4, 22, 3, 6, bookColors[4 - i]);
+    }
+    // student desks
+    px(wctx, x + 10, FLOOR - 16, 28, 5, '#d7b48a');
+    px(wctx, x + 12, FLOOR - 14, 4, 10, '#c4a070');
+    px(wctx, x + 32, FLOOR - 14, 4, 10, '#c4a070');
+    px(wctx, x + 16, FLOOR - 22, 10, 6, '#f4f1ea');
+    px(wctx, x + 18, FLOOR - 20, 6, 2, '#3c84d4');
+  }
+}
+
+function blitWrapped(ctx, srcX, width) {
+  const W = WORLD_W;
+  let sx = srcX % W;
+  if (sx < 0) sx += W;
+  let left = width;
+  let dest = 0;
+  let guard = 0;
+  while (left > 0 && guard++ < 6) {
+    const take = Math.min(left, W - sx);
+    if (take <= 0) break;
+    ctx.drawImage(worldCanvas, sx, 0, take, WORLD_H, dest, 0, take, WORLD_H);
+    dest += take;
+    left -= take;
+    sx = 0;
+  }
+}
+
+function eachVisible(wx, srcX, fn) {
+  const base = wx - srcX;
+  if (base > -80 && base < bmpW + 80) fn(base);
+  const b2 = base - WORLD_W;
+  if (b2 > -80 && b2 < bmpW + 80) fn(b2);
+  const b3 = base + WORLD_W;
+  if (b3 > -80 && b3 < bmpW + 80) fn(b3);
+}
+
+function drawDynamics(ctx, srcX, now) {
+  // twinkling stars
+  for (let i = 0; i < stars.length; i++) {
+    const s = stars[i];
+    const on = Math.sin(now / 420 + s.p) > -0.15;
+    eachVisible(s.x, srcX, (x) => {
+      px(ctx, x, s.y, 1, 1, on ? '#fff6d0' : '#9eb0cc');
+      if (on && (i % 3 === 0)) px(ctx, x, s.y - 1, 1, 1, 'rgba(255,246,208,0.7)');
+    });
+  }
+  // moving tunnel lights inside subway windows
+  const speed = now / 28;
+  for (let i = 0; i < windows.length; i++) {
+    const w = windows[i];
+    if (w.mode !== 'tunnel-day' && w.mode !== 'tunnel-night') continue;
+    eachVisible(w.x, srcX, (x) => {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, w.y, w.w, w.h);
+      ctx.clip();
+      const night = w.mode === 'tunnel-night';
+      const off = (speed + i * 13) % 20;
+      for (let k = -20; k < w.w + 20; k += 18) {
+        const lx = x + k - off;
+        px(ctx, lx, w.y + 6, 3, 2, night ? '#d5e4ff' : '#ffe08a');
+        px(ctx, lx, w.y + 14, 3, 2, night ? '#8eaeef' : '#ffb45c');
+      }
+      ctx.restore();
+    });
+  }
+}
+
+function drawBed(ctx, cx, floor) {
+  const x = cx - 36;
+  const y = floor - 18;
+  px(ctx, x + 2, y + 8, 72, 8, '#6a412c');
+  px(ctx, x + 4, y + 4, 68, 8, '#f4f0e8');
+  px(ctx, x + 6, y + 1, 20, 8, '#fffdf8');
+  px(ctx, x + 5, y, 22, 2, '#eadccf');
+  px(ctx, x + 28, y + 5, 42, 6, '#6eb0d8');
+  px(ctx, x + 28, y + 5, 42, 2, '#9ed0ea');
+  px(ctx, x + 6, floor - 3, 3, 3, '#4a2c1e');
+  px(ctx, x + 66, floor - 3, 3, 3, '#4a2c1e');
+}
+function drawClock(ctx, x, floor, mins, alarm) {
+  const s = alarm ? ((Math.floor(performance.now() / 60) % 2) ? 1 : -1) : 0;
+  px(ctx, x + s, floor - 26, 18, 14, '#3a2c28');
+  px(ctx, x + 2 + s, floor - 24, 14, 8, '#142033');
+  px(ctx, x + 2 + s, floor - 12, 14, 2, '#2a211c');
+  const snooze = mod(mins) >= 432 && mod(mins) < 448;
+  if (snooze) {
+    // a little 5 — the five extra minutes
+    px(ctx, x + 5 + s, floor - 22, 6, 1, '#f2c14e');
+    px(ctx, x + 5 + s, floor - 21, 1, 2, '#f2c14e');
+    px(ctx, x + 5 + s, floor - 19, 6, 1, '#f2c14e');
+    px(ctx, x + 10 + s, floor - 18, 1, 2, '#f2c14e');
+    px(ctx, x + 5 + s, floor - 16, 6, 1, '#f2c14e');
+  } else {
+    const blink = Math.floor(performance.now() / 500) % 2;
+    px(ctx, x + 5 + s, floor - 21, 2, 2, '#9fd7c8');
+    px(ctx, x + 8 + s, floor - 21, 1, blink ? 4 : 1, '#9fd7c8');
+    px(ctx, x + 10 + s, floor - 21, 2, 2, '#9fd7c8');
+  }
+  if (alarm) px(ctx, x + 16 + s, floor - 30, 2, 4, '#e15a4a');
+}
+function drawCounter(ctx, cx, floor) {
+  px(ctx, cx - 46, floor - 16, 92, 14, '#f3eadc');
+  px(ctx, cx - 46, floor - 16, 92, 3, '#fffaf4');
+  px(ctx, cx - 46, floor - 3, 92, 2, '#d9cbb8');
+  px(ctx, cx + 18, floor - 32, 14, 16, '#343b44');
+  px(ctx, cx + 20, floor - 30, 10, 6, '#8fd0e8');
+  px(ctx, cx + 22, floor - 20, 6, 3, '#22262c');
+  px(ctx, cx + 30, floor - 26, 3, 3, '#c9c3ba');
+}
+function drawMug(ctx, x, y) {
+  px(ctx, x, y, 6, 5, '#f7f3ea');
+  px(ctx, x + 1, y + 1, 4, 3, '#6b3a22');
+  px(ctx, x + 5, y + 1, 2, 3, '#e4d9cc');
+}
+function drawSteam(ctx, x, y, now) {
+  for (let i = 0; i < 3; i++) {
+    const yy = y - ((Math.floor(now / 90) + i * 4) % 12);
+    px(ctx, x + (i === 1 ? 1 : 0), yy, 1, 2, 'rgba(255,255,255,0.75)');
+  }
+}
+function drawPole(ctx, x) {
+  px(ctx, x, 4, 2, FLOOR - 4, '#dbe4ec');
+  px(ctx, x - 3, 5, 8, 2, '#c5d2dc');
+  px(ctx, x - 4, 18, 6, 5, '#f2c14e');
+  px(ctx, x - 3, 19, 4, 3, '#ffe9a8');
+}
+function drawDesk(ctx, cx, floor, now) {
+  px(ctx, cx - 6, floor - 16, 52, 4, '#d7a15c');
+  px(ctx, cx - 4, floor - 13, 48, 3, '#b8833e');
+  px(ctx, cx + 28, floor - 12, 3, 12, '#8d5a30');
+  px(ctx, cx + 16, floor - 34, 20, 16, '#242b3a');
+  px(ctx, cx + 18, floor - 32, 16, 12, '#9fd4ea');
+  px(ctx, cx + 20, floor - 29, 10, 1, '#f4fcff');
+  px(ctx, cx + 20, floor - 26, 7, 1, '#d7f1fb');
+  if (Math.floor(now / 420) % 2) px(ctx, cx + 20, floor - 24, 1, 3, '#ffffff');
+  px(ctx, cx + 22, floor - 18, 6, 3, '#242b3a');
+  // sticky note
+  px(ctx, cx + 32, floor - 34, 6, 6, '#ffe58a');
+  px(ctx, cx + 33, floor - 32, 4, 1, '#e0b84a');
+}
+function drawChair(ctx, cx, floor) {
+  px(ctx, cx - 7, floor - 20, 14, 4, '#3c4a62');
+  px(ctx, cx - 8, floor - 30, 3, 14, '#3c4a62');
+  px(ctx, cx - 9, floor - 4, 4, 4, '#2a3344');
+  px(ctx, cx + 4, floor - 4, 4, 4, '#2a3344');
+}
+function drawDoor(ctx, x, floor, night) {
+  px(ctx, x, floor - 48, 28, 48, night ? '#5c3e2e' : '#7a4e34');
+  px(ctx, x + 2, floor - 46, 24, 44, night ? '#7a5640' : '#9a6848');
+  px(ctx, x + 18, floor - 24, 3, 3, '#f2c14e');
+  px(ctx, x + 5, floor - 42, 10, 14, night ? '#1a2844' : '#d7efe6');
+}
+function drawBag(ctx, x, floor) {
+  px(ctx, x, floor - 12, 13, 10, '#d15a42');
+  px(ctx, x + 1, floor - 14, 11, 3, '#a84434');
+  px(ctx, x + 4, floor - 17, 5, 3, '#6a3028');
+  px(ctx, x + 2, floor - 9, 9, 5, '#e7c2a4');
+}
+function drawFloorLamp(ctx, x, floor, now) {
+  px(ctx, x, floor - 40, 3, 38, '#6a5344');
+  px(ctx, x - 6, floor - 46, 14, 6, '#f6d78a');
+  px(ctx, x - 4, floor - 48, 10, 3, '#fff1c2');
+  const a = 0.16 + Math.sin(now / 500) * 0.03;
+  fillCircle(ctx, x + 1, floor - 10, 20, 'rgba(255,196,110,' + a + ')');
+}
+
+const HERO_SKIN = '#f8e3cb';
+const HERO_SCALE = 2;
+function loadHero(src) {
+  const im = new Image();
+  im.src = src;
+  return im;
+}
+const HERO = {
+  stand: loadHero('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACUAAAAwCAYAAACWhbMrAAADqUlEQVR4nN1YX0gUQRj/XQgdsdQhhyx22eGf89SwCB9EJPzXJT2EhPgQEvcUPQT2FoREiASFD9lT9CThk0n4ECGXlogIgURJ2mkaV11xishZR/kQXA8y4+zszO3MqmD9YNnZb34z32+//Xbm2wX+F/gMI6ti4/udOAQH3AhqjTRTJ+QQ2fj+Sx0XHcUDgEdVCGm3Rpp17wOjsXHaTmcyjj5zEogYN0JkIAJziZN2kJDvFUZj41JhWjmV7ztCD1m/CPH5BR036qKIw0KzAIVmgZCznt4QCgtXlmsJy1Mlrqc3dsQjwsKV5Y5zCJ/pXuSTSJAsryyPT2eBI5DlEQ9ZhEQ+PWynm+icCJfhffyj9jgebNQcE51PUD4y31OrwjFknGokWWhvMzxUXwAd7FjUXuAAoJ5Pg4/u2q7JIeLw/IH+bgz0dwvnJhs6FbXfoLx4Ejy4dxMAUFPfZuvjI8PyO6/cUPbhAbYeX+rDKwBAtKuXdrKhjnb1Cp3KUFPfhpmpEXr95/dPS7/Ij1nRiHQm46GR2pxbhreqRLpHxecXEAjVWmyJdy+E3ODJswBA+SIe72dzbpm2qShvVYltYLSrl95FajWFPK8PX78sAgCOFYWocx4iHiuMjZLIv3ZOldVesFzzUSBCeZ4O8oCtKtCsaFRaFkJXtyI3e6tzV3jAVuS0thkW1T2DKA2aAICl1092zJPBIkqY5Cvb28jTcwcBgDqUISdvxb4t8X4ttYzPMLLBQIBeT9y/TdveqhJbYju9fTyPfcMarm/PnUgmLXWVLdHZusfr98NsaENqYiSnCB4yHjsf6yeRTFp4tqqP7IPspxC7uAJA+ttnJXEA4Dt6nLbJ4sh+uomqT1uipzMZDyGqfDgCwNLYlOXsBDK3rBxWcgpYv5LjYwNCYaUt9TZ7uCVqEaPqTxvsP4LOa33Z2OSs5cz2u5nftXKfYWSHnk8DAB4PxXC5I0LPANBxvs51ZLQHkbv/tDjjyC0O1QDQf2zaf11UxPAg4oBd+OtCBOUSUn36DGbfTNrOuQQ6CduX5bCrSKWSCWUHZiBouVaJlHY9RbC+tubIyff7Xc3tSpQZCMIMBHHosNzprx/OonckKpVMoK6p3WJ7NvwQRcFiAEB1TcTRDgDTL4d3R1Q6k/HUNbVn2TzwGUaWOGZ5Mjtp8/PIoPT27daepTrPv7kk8PAZRnZp8a3NXho6BZldN9L7MlKuloS+Oz1adl24SmBRncSWubzdjY99h7+7Osyz4AGgQQAAAABJRU5ErkJggg=='),
+  walk1: loadHero('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACUAAAAwCAYAAACWhbMrAAADvklEQVR4nN1YT0gUURj/rQgtMtggIoNttqy6rhkWsQcRCf+1SYeQEA8hsafoENgtCIkQCQoP2Sk6SXiyCA8RsilJSBB4KElbTWOrLVYRWWsoD8F2WN7zzZs3O+/talg/GGbmfb/3vt9875vvvRngf4GuaRmZNt7uxiEoykdQV6SDOiGHqI23X+g97yoeADyyQsh1V6RD9TkwGZum12nTdPWZk0DE5CPECURgLnGOBhLyvcJkbNpRmFJOlekH6eFkFyG+uKTiRl4UcVhpVKDSqBByNtNbQmGho3VKwopliZvprYJ4RFjoaJ3rGMI53Yt8EglyyivL9KkUOAKnPOLhFCGRTw9rzCc6x0K1eBf/oNyPBxs110TnE5SPzLfUurAP6ScbSRbKywwP2RdABQWL2gsUAfL5NPbgtu2eHCIOzx8dGcDoyIBwbLKgU1H7DdLFk+DenesAgHBLt83GR4bl9126Ju3DA2SnL/X+BQAg2j9EjWyoo/1DQqdOCLd0Y252gt7//vXDYhf5MerbkDZND43U9sIqvA3VjmtUfHEJvmCTpS3x9rmQ6z9+GgAoX8Tj/WwvrNJrKsrbUG3rGO0fok+RWk+h2Kvjy+dlAMDhqiB1zkPEY4WxURL5V86p2qZzlns+CkQoz1NBMZDdBRr1bVJlIXg5G7n5G327wgOykVNaZlg0Do6hxm8AAFZePyqY5wSLKGGSr+0sI0/OHAAA6tAJOXlr9mWJ92vZy+ialvH7fPR+5u5Neu1tqLYlttvbx/PYN6z16s7YiWTSsq+yJTq77/GWl8No7UZqZiKnCB5OPHY81k8imbTwbLs+sg6yn0JscQWA9NdPUuIAQD90hF6T4sh+uol2n7ZET5umhxBlPhwBYGVq1nJ2AxnbaTss5RSwfiXHp0aFwmo6W2ztoc6oRYysP2Ww/wj6rgxnYi/nLWfWns/4eSvXNS0z/uwVAODheAwXeyP0DAC9Z5vzjozSDw42ST8uz7n2CwTDIP12VZSuaRkiIBAMS4lxEgfICVRaZkSCGk+eEp75fuSQybN9uR1Wmj6CVDIh7cDw+S33gWDYdQqV91MEmxsbrpyy8vK8xpYSlUom0NzeQ3PK8Plh+PwoKXV2+vO7u2gnSJcEthwAwNPH91HlDwAAGsMRuLUD2YSXmT6pRCeDsOshccxzRO3EJpuLf+3tS5ump7m9Z/frFOD+Ez8XX7ayK719uqZlVpbf5OSUlO78DyXcmuCJjMpSsy+Lp3KdGr41WJBdBspbC1FOsVPjZv9n8QcRSOJaUM+DYgAAAABJRU5ErkJggg=='),
+  walk2: loadHero('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACUAAAAwCAYAAACWhbMrAAADs0lEQVR4nN1YUUgUQRj+ToQOWWyRQxa77Dj1PDUM4h5EJDTtkh5CInwICZ+ih8DegpAIkaDwIXuKniR8MgkfIuTSkhAh8CVJO03lsitOETlrKR+C6+GYcXZ29nZ2zxPpg2VnZ76Z/9t//vlndoH/BaqiZGTq+HY7DkGRG0Gd0XZqhFyiOr79WvcVW/EA4JEVQsqd0Xan74HJ2DQtp3Xd1mZOAhHjRogViMBc4iwbiMsLhcnYtKUwRzFVph6nl1W7CPGlZSdm5EURgxVaOSq0ciFnJ70rFBaur3UkrFiWuJPezYtHhIXra23HEM5pIeJJJMgqrgzT5yTBEVjFEQ8rD4lsethGN945Ha7Bp/gXx/14sF6zDXQ+QHnP/EhtCfuQfrKeZOF4m+EhuwCcIG9RhUARIB9Po88emp7JJeLw/JHhfowM9wvHJhs6FXXUIJ08CZ48ugsAiLR0mdp4z7D8nht3pG14gOz0pT6/AwD09g3SRtbVvX2DQqNWiLR0YX52gj7//fPL0C6yo9W1Ia3rHuqpvcU1eBuqLPeo+NIy/KEmQ13i4xshN3DmAgBQvojH29lbXKNlKsrbUGXq2Ns3SN8itZVCsVfFt40VAMDJyhA1zkPEY4WxXhLZdxxTNU2XDc+8F4hQnucExUD2FKjVtUmlhdDNrOcW7vUcCA/Ies7RNsOicWAU1QENALD64UXePCsYRAmDfHN/G3l58RgAUINWyMnbNG9LvF3DWUZVlEzA76fPM4/v07K3ocoU2Harj+exK6z19v7YiWTScK4yBTp77vH6fNBau5CamcgpgocVjx2PtZNIJg0806mP7IPspxCbXAEg/f2rlDgAUE+comWSHNlPN9Hp0xToaV33EKLMhyMArE7NGu52IGNbHYeljALGr+T41IhQWHVHi6k+3NFrECNrzzHYfwQ9t4YysfcLhjvb7mZ818pVRcmMvZ4DADwfi+F6d5TeAaD7UrNrzzjuRN5+fWXelhsMRQDAENx5/+DghciKEYkj/YKhiK0w221GVZTM+so8yMWj8ew54Z2F0xc5ksdh2+kjnmKRSiakDWj+gOFZZvocn6cIdra3bTllPp+rsV2J0vwBaP4ASkqtjf7+aRQdDEUw93Zcanzp6SPLm+DV+FNUBoIm/kZindY3RqK0nqQFmZQg5SkSQ2RAVVEyIkEATEJZEbLJ1Hb1pXXd03z+amH3LQ5SKeEwBQF5rL6SUvF/z4PAkUyerj019GDgIHUYkNfRxY5z2LFYUPwDVYPFPRARGBgAAAAASUVORK5CYII='),
+  sit: loadHero('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACUAAAAwCAYAAACWhbMrAAADqElEQVR4nN1YTUgUURz/rQgtsWyLLDLYVosf66qxQexBRMKvNukQEuIhJPYUHQK7BSERIkHhITt2kvBkEJ5CNiURCQIJWtLUNLbaYhVZxhrIQ7Adlvd88+bNznuzCtYPhnkfv/f//+Y///cxA/wvCPh8BZk2vt+JQ1DhRlBvops6IZeoje+/NnDVUTwAeGSFkHJvolv1OTCTmqNl3TAcfZYkEDFuhNiBCCwlzraDhPywMJOasxWmlFNVgRP0susXYXVlTcWNvCjisEarRo1WLeTk9V2hsGhzo5KwSlliXt8ti0eERZsbHW0I3+lh5JNIkF1emV6fygJHYJdHPOwiJPLpYTvdROdstAEfVj8pj+PBRs0x0fkE5SPzI7ctHEPGyUaShfI2w0N2AqigbFGHgQpAPp8mnz601Mkl4vD8ifFhTIwPC22TDZ2KOmqQXjwJnjy6CwCIt/dZ+vjIsPzBG3ekfXiA4uvLfXwNAEgOjdJONtTJoVGhUzvE2/uwtDhN639+/zL1i/xoTZ3QDcNDI7W3vAlvS53tHrW6soZQpNXUlnn/SsgNn7sIAJQv4vF+9pY3aZmK8rbUWQYmh0bpU+S2c6j0BvDt6zoA4NTpCHXOQ8RjhbFREvlXzqmG1iumOh8FIpTnqaASKJ4CtaZOqWUhcrMYufS9wQPhAcXIKW0zLGIjk6gPawCAjbfPy+bZwSRKmORb+9vIi0vHAIA6tENJ3pZ1W+L9ms4yAZ+vEA6FaH3+8X1a9rbUWRLbafbxPHaGddzet53JZk3nKkuis+cebzAIraMPufnpkiJ42PFYe6yfTDZr4llOfWQfZD+F2MUVAPTvX6TEAUDg5BlaJosj++kmOn1aEl03DA8hynw4AsDG7KLp7gRi2+44LOUUMH8lr85OCIXV97Rb2qM9SZMYWX/KYP8RDN4aK6QW0qY72+/GvmvlAZ+vMPXyDQDg2VQK1wcS9A4AA5fbXEdGeRB5+s/rS47c2kgcgPprU/7rIiOGBxEHHMBfFyKolJDY+QtIv1uw3EsJdBJ2JI/DriKVy2akHWihsKkuEynl8xRBfmfHkVMVDLqyrSTK+JkHAPj8fvj8ftpeHYrQ8nZ23WZMlbQfqZzKZTOmGcRD08L0skNtJC792h1F6YbhaevqdzQkM9XbuvqleNKzL72UkqWWPb7sJSEWT9Cn1w3DE4snyjUpn+jH/eL/nOVyRTiSi6d0pMYejEgbVeGK4OqQx0I0m1S4/wz+AnIwv2ApeeNkAAAAAElFTkSuQmCC'),
+  liePhone: loadHero('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEMAAAAkCAYAAADSO4eRAAAD20lEQVR4nO2ZT0gUURzHv+oKkqNOIttii22aq1asEHuQCNPExZMHES/9k052yQ7RIaSDSIfokBEUHUJDC0I6RIdFMzRCOiyRYqGbygqKNti2yiqWwXZYZpw38+afO7uz/fmAvHl/Zt/vff299/vNTAZSCMswMYfDrti/usohEo1mpNAkApsVk155OS9ru9dcZoElJJlWTXxK2UEswzIx3nHAZfeOVdNTsUwMAHgQzLZyehmWipFu7FkMlmFiLMPEzDTGamTRRO8Cm3wNKGQL8PT5ixgAS0OiWRBisAwTa/I16L45HFkHP94/PBr70wURjDcqBA3/8KjmmH8m6VISs6+3i6hzmzuw55KRxFFVb6Ype8LQAVrIFiTUr8ZCMICFYED3mZUMDIkRjqzjeGW5sOiZz7NEf7HDrksQe242uM0dcJs72MrKw1ZWnhEzkobhbTI980W1b2xsnGirqztNHcsLkk6YmnSNjY3DlsNiheOwwnGw5bAycQAgsryYdkIABj1DehDWNJ5HX28X2jt7iPbymmbV3/nJFqv2swxjSZg2HFqlggCAq7pRuLblsPB0DwAApm6ew6/tCEKTI8R4sVcw+YXUeUrd3pSHWcIzpAciAFQerRCulYRYCr4HADjdNfB0D+CIy4G50CpCU3443TXC2ED/ILwXzxL3RzfCAOiiaEUWs8UiPMPldMoGiMWQIhXHVd2I0OQIrs/uBwDcrvgutPEE+gdR0toGQNkr9FLq9gIwTxRTxQDILQNAtkWA+DaJbmwIdYfTpctYJczaUgkdoDRoiwfiEYQ9eMjIdKqsLoWIup5kTUswQ2Jsf5pHzrEyodRqF4wQCaEVUj0najH14a2sVCIcXsOroYcocZVq2u/x+qiC8SIZyjM6Hj0DAHLBX9fjdb6kYKZH7JV9+XbMBT8Sfx3tLehobxG8KvGk60ABWWpw4/4EZjgGt55MY2lbPd9INTZgN8eghVY1xMmWnvMEAC60+XDn7mNcu3qJ2s9vCWmZCmxAfM/4h0ep0USKNNvcCzQhpAcijUSjjhbEAaoWRs2i9vAPAMDCyjdZX3htTfG+wqKipNnEI4smWlmoEu2dPZpbJbK8uFvJZHSYl1p0hVa1s0QsFL+FpKLwb7FmXvepzpPM//7WBgeP10ft40MrkYSIH9b0HqY0rxGL4aiqFyYTJ0YTb4Z2x5iQgerB1KRLD7wQvDeIDRBfnzzTGlsIBhKay+xnE1PF8A+PwlEVf0OuZWAkGs0odXsTet9p9lMrIQYfYhP5ZGDEwHT7zkI1Ru2hp8nXoPh9JN0Wl3T+tu+r/1HgN3O7jt9h9udlAAAAAElFTkSuQmCC'),
+  lieSleep: loadHero('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEMAAAAfCAYAAAC8hnD/AAADYUlEQVR4nO2ZT0hUQRzHv5qHiFcuJrbZUttG5lYoxB6kg+4mLh4iQqKLlEsnb3bo6KGDdOqQt+gQmlgg0qli2W1z7SALLZFlaZvJCittsi1rLmZQbIfHPN+feX9m31t7gh+Q9+bNOPObL7/5/WZmgV3M4+C4koPjSv/bDiupkn8wOsHuYCfqHLV4PPEUAFAoFhV97TQkE3BwXKk72FlWR+FIbMcLIhhvRghCOBIz1M6uotVY2ZmamCPDg5Ky0xso2VGQapbGdY5aU/V2h0mMfGENZ5tPCpNe+PRZUt/obDAkSHZ+ynCg3k6Yl8ncwhfNunh8WvLN7++gts3OT9luuTB5hh7x+DR6Ll9CJpWA398Bv79DIQ4AFFaW4fQGbBdImbKJPBC2dV1DIjqG0MAQAF6M9GxU0sbd2qX4ZkchAEbPIJMmJKJjAHgRiAe4W7uEevH7TkASM+QBEQCaT58S3uWeAfATzqQSAABXUxvSs1FBBPE7ACRHx+Hr6xXKZoOo1d7FFEDlnjEyPIj0bBR/fq1LvsuXBcHX14vk6DgAXoilVJJleAWeJl8JsE4UScxwu1yKBmLPkKPmKWJowji9Acy8mtwqu9yGjFXD0+SzRBAmz6BNXo6aVxRWluE4coxlOE2ymbSkbGTJ6QnGJMbmx6/Ye+aE8NT7LhghEsLpDWiO0XKuHe/fvlY81cjnc3g2eR9H3R5d+1t8QapgRCSmbNL/4AkASCf8fY0vkycFKz2iXPYdaMBi6p3krz/Ug/5Qj+BV5jddh2qlTx0uhm5j4sUM7jyaQ2az0fTwVlIDbG24aKlVC3F2MRJPAOD61SDu3nuIWzdvUOsX3zwH/q4rnht79jPZVg41AL9mwpEYNZvIkafXcqAJQQKi5/BB6v9kM2nTWUcPSQDVSqNW0X78NwBg6dsPRV0+l1MVYztQZBO9XagaoYEh3aVSWFneKlRz1DbJD/SlWldfr2uDWQylVq1YIhaKLCHKzRbfz8sRzXEqOeGNn6to8QWpdSS1ql4IGw2mNK8RiyE+oYo3RlbvQI1g6abLCEQI4g1iA8Tv5y9cseJsoujXDJaKEY7E4PTyN+R6BhaKxSpy0CqXip5aSYo185MBi4F2u+ChGqN16OkOdqr+PmK3yVUcO95q71IB/gGSK3RihBqzLAAAAABJRU5ErkJggg==')
+};
+// Phone-screen center on the 2x-scaled lie-phone sprite
+const LIE_PHONE_GLOW = [62, 9];
+
+function blitImg(ctx, img, cx, y0, lean) {
+  if (!img || !img.complete || !img.naturalWidth) return;
+  const w = img.naturalWidth * HERO_SCALE;
+  const h = img.naturalHeight * HERO_SCALE;
+  const x0 = (cx - (w >> 1) + (lean || 0)) | 0;
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(img, 0, 0, img.naturalWidth, img.naturalHeight, x0, y0 | 0, w, h);
+}
+
+function drawCharacter(ctx, cx, floor, pose, frame, now) {
+  ctx.imageSmoothingEnabled = false;
+  if (pose === 'sleep' || pose === 'dream' || pose === 'phonebed') {
+    const img = pose === 'phonebed' ? HERO.liePhone : HERO.lieSleep;
+    const h = (img.naturalHeight || 31) * HERO_SCALE;
+    const w = (img.naturalWidth || 67) * HERO_SCALE;
+    // Rest on the mattress (logical floor-10), slightly sunk into the bedding.
+    const y = (floor - h - 10 * HI) | 0;
+    const lean = -2 * HI;
+    if (pose === 'phonebed') {
+      const glow = Math.floor(now / 700) % 2;
+      const x0 = (cx - HI - (w >> 1) + lean) | 0;
+      const sx = x0 + LIE_PHONE_GLOW[0];
+      const sy = y + LIE_PHONE_GLOW[1];
+      fillCircle(ctx, sx, sy, 10, 'rgba(143,208,255,' + (glow ? '0.28' : '0.14') + ')');
+    }
+    blitImg(ctx, img, cx - HI, y, lean);
+    if (pose === 'dream') {
+      const x0 = (cx + 18 * HI) | 0;
+      const y0 = y - 6 * HI;
+      px(ctx, x0, y0, 8, 2, '#f7f1c8');
+      px(ctx, x0 + 6, y0 + 2, 2, 2, '#f7f1c8');
+      px(ctx, x0, y0 + 4, 8, 2, '#f7f1c8');
+      px(ctx, x0 + 10, y0 - 6, 7, 2, '#fff');
+      px(ctx, x0 + 15, y0 - 4, 2, 2, '#fff');
+      px(ctx, x0 + 10, y0 - 2, 7, 2, '#fff');
+    }
+    return;
+  }
+
+  const walk = (pose === 'bus' || pose === 'ready');
+  const sit = pose === 'type' || pose === 'alarm';
+  const img = sit ? HERO.sit : (walk && frame ? HERO.walk1 : (walk && !frame ? HERO.walk2 : HERO.stand));
+  const bob = walk && frame ? -HI : 0;
+  const lean = (pose === 'drop' ? 3 : (pose === 'alarm' ? -1 : 0)) * HI;
+  const h = (img.naturalHeight || 48) * HERO_SCALE;
+  const w = (img.naturalWidth || 37) * HERO_SCALE;
+  const y0 = floor - h + bob;
+
+  px(ctx, cx - 7 * HI, floor - 2 * HI, 14 * HI, 2 * HI, 'rgba(20,16,16,0.28)');
+  blitImg(ctx, img, cx, y0, lean);
+
+  const blink = Math.floor(now / 150) % 26 === 0;
+  if (blink && !sit) {
+    const x0 = (cx - (w >> 1) + lean) | 0;
+    const ey = y0 + 42;
+    px(ctx, x0 + 22, ey, 8, 8, HERO_SKIN);
+    px(ctx, x0 + 42, ey, 8, 8, HERO_SKIN);
+    px(ctx, x0 + 23, ey + 4, 6, 2, '#181210');
+    px(ctx, x0 + 43, ey + 4, 6, 2, '#181210');
+  }
+}
+
+
+function drawButterfly(ctx, x, y, frame) {
+  const up = frame ? 0 : 1;
+  px(ctx, x - 7, y - 1 - up, 6, 4, '#3eb6f5');
+  px(ctx, x - 6, y - 3 - up, 4, 2, '#e7f7ff');
+  px(ctx, x - 7, y + 3 + up, 6, 3, '#6d7cff');
+  px(ctx, x + 2, y - 1 - up, 6, 4, '#ff7eb6');
+  px(ctx, x + 3, y - 3 - up, 4, 2, '#ffe4f2');
+  px(ctx, x + 2, y + 3 + up, 6, 3, '#ffd15c');
+  px(ctx, x, y - 2, 2, 9, '#5a4030');
+  px(ctx, x, y - 4, 2, 2, '#ffb703');
+  px(ctx, x - 3, y - 5, 3, 1, '#5a4030');
+  px(ctx, x + 2, y - 5, 3, 1, '#5a4030');
+}
+function drawCakeSprite(ctx, x, y, now) {
+  px(ctx, x - 1, y + 9, 13, 2, '#f4efe8');
+  px(ctx, x, y + 4, 11, 5, '#ffc2d6');
+  px(ctx, x, y + 4, 11, 2, '#ffe4ee');
+  px(ctx, x + 2, y + 6, 2, 2, '#ef476f');
+  px(ctx, x + 5, y + 6, 2, 2, '#ef476f');
+  px(ctx, x + 8, y + 6, 2, 2, '#ef476f');
+  px(ctx, x + 5, y + 2, 2, 2, '#fff8ee');
+  const hot = Math.floor(now / 120) % 2;
+  px(ctx, x + 5, y, 2, 2, hot ? '#ffb703' : '#ffe08a');
+  px(ctx, x + 4, y - 1, 1, 1, hot ? '#ff8a00' : '#fff');
+}
+function drawMascots(ctx, hx, now) {
+  const wing = Math.floor(now / 140) % 2;
+  const bob = Math.sin(now / 280);
+  drawButterfly(ctx, hx - 24, FLOOR - 50 + bob, wing);
+  drawCakeSprite(ctx, hx + 16, FLOOR - 54 + Math.cos(now / 340), now);
+}
+
+function drawHero(ctx, hx, mins, now, layer) {
+  const pose = poseFor(mins);
+  const frame = Math.floor(now / 180) % 2;
+  const m = mod(mins);
+
+  if (layer === 'front') {
+    if (pose === 'coffee') {
+      drawMug(ctx, hx + 12, FLOOR - 14);
+      drawSteam(ctx, hx + 12, FLOOR - 18, now + 200);
+    }
+    if (pose === 'type') drawDesk(ctx, hx, FLOOR, now);
+    if (pose === 'alarm') {
+      px(ctx, hx + 14, FLOOR - 30, 3, 1, '#e15a4a');
+      px(ctx, hx + 16, FLOOR - 28, 3, 1, '#e15a4a');
+    }
+    return;
+  }
+
+  if (pose === 'sleep' || pose === 'dream' || pose === 'alarm' || pose === 'phonebed') {
+    drawBed(ctx, hx, FLOOR);
+    if (pose === 'phonebed') drawFloorLamp(ctx, hx + 44, FLOOR, now);
+    else if (pose !== 'dream') drawClock(ctx, hx + 40, FLOOR, mins, pose === 'alarm' || (m >= 400 && m < 432));
+  } else if (pose === 'coffee') {
+    drawCounter(ctx, hx, FLOOR);
+    drawSteam(ctx, hx + 24, FLOOR - 36, now);
+  } else if (pose === 'bus') {
+    drawPole(ctx, hx + 16, FLOOR);
+  } else if (pose === 'type') {
+    drawChair(ctx, hx - 2, FLOOR);
+  } else if (pose === 'drop') {
+    drawDoor(ctx, hx - 34, FLOOR, true);
+    drawBag(ctx, hx + 16, FLOOR);
+  } else if (pose === 'ready') {
+    // a slim mirror behind the shoulder
+    px(ctx, hx + 18, FLOOR - 40, 16, 28, '#f7f4ee');
+    px(ctx, hx + 20, FLOOR - 38, 12, 24, '#d5eef8');
+  }
+
+}
+
+
+function renderScene(now) {
+  const orb = orbGeom();
+  const focalView = orb.x / pxSize;
+  const focalWorld = worldX(time);
+  const rawSrc = focalWorld - focalView;
+  const srcX = Math.floor(rawSrc);
+  const frac = rawSrc - srcX;
+  const shift = -frac * pxSize;
+  far.style.transform = 'translate3d(' + shift + 'px,0,0)';
+  near.style.transform = 'translate3d(' + shift + 'px,0,0)';
+
+  farCtx.imageSmoothingEnabled = false;
+  nearCtx.imageSmoothingEnabled = false;
+  farCtx.save();
+  farCtx.scale(HI, HI);
+  farCtx.fillStyle = '#d5dde6';
+  farCtx.fillRect(0, 0, bmpW, WORLD_H);
+  blitWrapped(farCtx, srcX, bmpW);
+  drawDynamics(farCtx, srcX, now);
+  farCtx.restore();
+
+  nearCtx.clearRect(0, 0, bmpW * HI, WORLD_H * HI);
+  nearCtx.imageSmoothingEnabled = false;
+  nearCtx.drawImage(far, 0, 0);
+
+  const pose = poseFor(time);
+  const frame = Math.floor(now / 180) % 2;
+  const ax = ACTOR_W / 2;
+  actor.style.transform = 'translate3d(' + (orb.x - ax * pxSize) + 'px,0,0)';
+  actorCtx.imageSmoothingEnabled = false;
+  actorCtx.clearRect(0, 0, ACTOR_W * HI, WORLD_H * HI);
+  actorCtx.save();
+  actorCtx.scale(HI, HI);
+  drawHero(actorCtx, ax, time, now, 'back');
+  actorCtx.restore();
+  drawCharacter(actorCtx, ax * HI, FLOOR * HI, pose, frame, now);
+  actorCtx.save();
+  actorCtx.scale(HI, HI);
+  drawHero(actorCtx, ax, time, now, 'front');
+  drawMascots(actorCtx, ax, now);
+  actorCtx.restore();
+
+  const inset = Math.max(8, orb.r * 0.045);
+  nearClip.style.clipPath = 'circle(' + (orb.r - inset) + 'px at ' + orb.x + 'px ' + orb.y + 'px)';
+  drawGlass(orb, now);
+  layoutReplyBubble(orb);
+  return orb;
+}
+
+function drawGlass(orb, now) {
+  const ctx = glassCtx;
+  const dpr = glassDpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cssW, cssH);
+  const { x, y, r } = orb;
+  const hover = stageInner.classList.contains('on-orb') || dragging;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(x, y, r + 18, 0, Math.PI * 2);
+  const glow = ctx.createRadialGradient(x, y, r * 0.86, x, y, r + 16);
+  glow.addColorStop(0, 'rgba(255,255,255,0)');
+  glow.addColorStop(0.55, hover ? 'rgba(190,220,255,0.22)' : 'rgba(190,220,255,0.12)');
+  glow.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = glow;
+  ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(now / 2600);
+  const conic = ctx.createConicGradient(0, 0, 0);
+  const cols = ['#ffb4d2', '#ffe3a4', '#bdf7e4', '#b9d6ff', '#e7c6ff', '#ffb4d2'];
+  cols.forEach((c, i) => conic.addColorStop(i / (cols.length - 1), c));
+  ctx.strokeStyle = conic;
+  ctx.globalAlpha = 0.95;
+  ctx.lineWidth = hover ? 6 : 5;
+  ctx.beginPath();
+  ctx.arc(0, 0, r - 3.5, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.globalAlpha = 0.35;
+  ctx.filter = 'blur(2.5px)';
+  ctx.lineWidth = 9;
+  ctx.beginPath();
+  ctx.arc(0, 0, r - 1, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.filter = 'none';
+  ctx.restore();
+
+  // chromatic fringe
+  ctx.save();
+  ctx.globalAlpha = 0.45;
+  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = 'rgba(255,90,130,0.8)';
+  ctx.beginPath();
+  ctx.arc(x - 0.8, y, r - 8, Math.PI * 1.15, Math.PI * 1.85);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(90,160,255,0.8)';
+  ctx.beginPath();
+  ctx.arc(x + 0.8, y, r - 8, Math.PI * 1.55, Math.PI * 0.15);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(x, y, r - 8, 0, Math.PI * 2);
+  ctx.clip();
+  const shine = ctx.createRadialGradient(x - r * 0.42, y - r * 0.48, r * 0.01, x - r * 0.28, y - r * 0.36, r * 0.28);
+  shine.addColorStop(0, 'rgba(255,255,255,0.7)');
+  shine.addColorStop(0.35, 'rgba(255,255,255,0.08)');
+  shine.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = shine;
+  ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  const foot = ctx.createLinearGradient(0, y, 0, y + r);
+  foot.addColorStop(0, 'rgba(0,0,0,0)');
+  foot.addColorStop(1, 'rgba(16,22,36,0.16)');
+  ctx.fillStyle = foot;
+  ctx.fillRect(x - r, y, r * 2, r);
+  ctx.restore();
+
+  ctx.beginPath();
+  ctx.arc(x, y, r - 8, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+  ctx.lineWidth = 1.25;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.ellipse(x - r * 0.38, y - r * 0.46, r * 0.11, r * 0.05, -0.7, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,255,255,0.78)';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(x - r * 0.5, y - r * 0.18, Math.max(2, r * 0.03), 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.fill();
+
+  drawOrbTime(ctx, x, y + r - Math.max(18, r * 0.16));
+}
+
+function drawOrbTime(ctx, x, y) {
+  const total = Math.floor(mod(time) + 1e-4);
+  const text = pad2(Math.floor(total / 60) % 24) + ':' + pad2(total % 60);
+  ctx.font = '600 15px "Cascadia Mono", "Segoe UI Mono", ui-monospace, monospace';
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'left';
+  ctx.lineJoin = 'round';
+  const widths = [];
+  let totalW = 0;
+  for (let i = 0; i < text.length; i++) {
+    const w = ctx.measureText(text[i]).width + 0.6;
+    widths.push(w);
+    totalW += w;
+  }
+  let cx = x - totalW / 2;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    ctx.lineWidth = 3.2;
+    ctx.strokeStyle = 'rgba(12,16,28,0.55)';
+    ctx.strokeText(ch, cx, y);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(ch, cx, y);
+    if (ch === '0') {
+      ctx.strokeStyle = 'rgba(12,16,28,0.45)';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(cx + widths[i] * 0.72, y - 5.5);
+      ctx.lineTo(cx + widths[i] * 0.28, y + 5.5);
+      ctx.stroke();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.15;
+      ctx.beginPath();
+      ctx.moveTo(cx + widths[i] * 0.72, y - 5.5);
+      ctx.lineTo(cx + widths[i] * 0.28, y + 5.5);
+      ctx.stroke();
+    }
+    cx += widths[i];
+  }
+}
+
+function applyTheme(mins) {
+  const t = themeAt(mins);
+  const root = document.documentElement;
+  const set = (k, v) => root.style.setProperty(k, v);
+  set('--bg0', rgb(t.bg0));
+  set('--bg1', rgb(t.bg1));
+  set('--glow', rgba([255, 255, 255], t.glowA));
+  set('--fg', rgb(t.fg));
+  set('--muted', rgb(t.muted));
+  set('--help', rgb(t.help));
+  set('--bezel', rgb(t.bezel));
+  set('--bezel-hi', rgba([255, 255, 255], 0.55 + t.glowA * 0.4));
+  set('--shadow', rgba(t.shadow, t.shadowA));
+  set('--chip-bg', rgba(t.chip, t.chipA));
+  set('--chip-bd', rgba(t.chipBd, t.chipBdA));
+  set('--chip-fg', rgb(t.chipFg));
+  set('--chip-on', rgb(t.chipOn));
+  set('--chip-on-fg', rgb(t.chipOnFg));
+  set('--chip-hover', rgba(t.chipHover, t.chipHoverA));
+  set('--btn-bg', rgba(t.btn, t.btnA));
+  set('--btn-bd', rgba(t.btnBd, t.btnBdA));
+  set('--btn-hover', rgba(t.btnHover, t.btnHoverA));
+}
+
+function renderTimeHTML(total) {
+  const hh = pad2(Math.floor(total / 60) % 24);
+  const mm = pad2(total % 60);
+  const text = hh + ':' + mm;
+  if (timeVal.dataset.t !== text) {
+    const prev = timeVal.dataset.t;
+    timeVal.dataset.t = text;
+    timeVal.innerHTML = '';
+    for (const ch of text) {
+      const s = document.createElement('span');
+      if (ch === '0') { s.className = 'z'; s.textContent = '0'; }
+      else if (ch === ':') { s.className = 'colon' + (colonDim ? ' dim' : ''); s.textContent = ':'; }
+      else s.textContent = ch;
+      timeVal.appendChild(s);
+    }
+    if (prev) {
+      timeVal.classList.remove('tick');
+      void timeVal.offsetWidth;
+      timeVal.classList.add('tick');
+    }
+  } else {
+    const col = timeVal.querySelector('.colon');
+    if (col) col.classList.toggle('dim', colonDim);
+  }
+  return text;
+}
+
+function showBeat(idx, beat, instant) {
+  if (idx === shownBeat && !instant) return;
+  const changed = idx !== shownBeat;
+  shownBeat = idx;
+  const apply = () => {
+    sceneVal.textContent = beat.scene;
+    sceneVal.style.opacity = '1';
+  };
+  if (!changed) return;
+  if (instant || shownBeat < 0) { apply(); return; }
+  const gen = ++fadeGen;
+  sceneVal.style.opacity = '0';
+  setTimeout(() => { if (gen === fadeGen) apply(); }, 180);
+}
+
+function audioLive() {
+  return !!(audio.ctx && audio.ctx.state === 'running' && audio.kind);
+}
+function updateSoundHint() {
+  const help = document.getElementById('helpLine');
+  if (!help) return;
+  const waiting = soundOn && !audioLive();
+  btnSound.classList.toggle('waiting', waiting);
+  help.textContent = waiting
+    ? '点击页面任意处开启声音 · 拖动玻璃球推进时间，空格暂停循环，M 开关声音'
+    : '拖动透明玻璃球推进时间，或用方向键微调 · 点一点镜里的物件，也会冒出彩蛋 · 空格暂停循环，M 开关声音';
+}
+function renderToggles() {
+  btnSound.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+  btnSound.querySelector('span').textContent = soundOn ? '声音开' : '声音关';
+  btnSound.querySelector('.dot').className = 'dot ' + (soundOn ? 'teal' : '');
+  btnLoop.setAttribute('aria-pressed', playing ? 'true' : 'false');
+  btnLoop.querySelector('span').textContent = playing ? '暂停循环' : '循环播放一天';
+  btnLoop.querySelector('.dot').className = 'dot ' + (playing ? 'orange' : '');
+  btnLoop.classList.toggle('looping', playing);
+  updateSoundHint();
+}
+
+function updateChrome(now) {
+  const total = Math.floor(mod(time) + 1e-4);
+  const label = renderTimeHTML(total);
+  const { beat, idx } = beatAt(time);
+  showBeat(idx, beat, intro.active);
+  const ci = chipIndex(time);
+  chips.forEach((c, i) => c.setAttribute('aria-pressed', i === ci ? 'true' : 'false'));
+  applyTheme(time);
+  if (total !== lastMinute) {
+    lastMinute = total;
+    stageInner.setAttribute('aria-valuenow', String(total));
+    stageInner.setAttribute('aria-valuetext', label + ' ' + beat.scene);
+  }
+  if (soundOn) setBed(beat.bed);
+  return beat;
+}
+
+function resize() {
+  const rect = stageInner.getBoundingClientRect();
+  cssW = Math.max(10, rect.width);
+  cssH = Math.max(10, rect.height);
+  pxSize = cssH / WORLD_H;
+  visW = Math.max(8, Math.ceil(cssW / pxSize));
+  bmpW = visW + 1;
+  const bw = bmpW * HI, bh = WORLD_H * HI;
+  if (far.width !== bw || far.height !== bh) {
+    far.width = bw;
+    far.height = bh;
+    near.width = bw;
+    near.height = bh;
+  }
+  const dispW = bmpW * pxSize;
+  far.style.width = dispW + 'px';
+  far.style.height = cssH + 'px';
+  near.style.width = dispW + 'px';
+  near.style.height = cssH + 'px';
+  const aw = ACTOR_W * HI, ah = WORLD_H * HI;
+  if (actor.width !== aw || actor.height !== ah) {
+    actor.width = aw;
+    actor.height = ah;
+  }
+  actor.style.width = (ACTOR_W * pxSize) + 'px';
+  actor.style.height = cssH + 'px';
+  glassDpr = Math.min(window.devicePixelRatio || 1, 2);
+  const gw = Math.round(cssW * glassDpr);
+  const gh = Math.round(cssH * glassDpr);
+  if (glass.width !== gw || glass.height !== gh) {
+    glass.width = gw;
+    glass.height = gh;
+  }
+}
+
+function tickIntro(now) {
+  if (!intro.active) return;
+  const hooks = [7 * 60 + 11, 20 * 60 + 43, 17 * 60 + 2];
+  const e = now - intro.t0;
+  if (intro.phase === 'hold') {
+    time = hooks[intro.i];
+    stageInner.style.opacity = '1';
+    if (e > 700) { intro.phase = 'out'; intro.t0 = now; }
+  } else if (intro.phase === 'out') {
+    const u = Math.min(1, e / 150);
+    stageInner.style.opacity = String(1 - u);
+    if (u >= 1) {
+      intro.i++;
+      if (intro.i >= hooks.length) {
+        time = 7 * 60 + 30;
+        intro.phase = 'in';
+        intro.t0 = now;
+        intro.settle = true;
+      } else {
+        time = hooks[intro.i];
+        intro.phase = 'in';
+        intro.t0 = now;
+      }
+    }
+  } else if (intro.phase === 'in') {
+    const u = Math.min(1, e / (intro.settle ? 320 : 180));
+    stageInner.style.opacity = String(u);
+    if (u >= 1) {
+      stageInner.style.opacity = '1';
+      if (intro.settle) {
+        intro.active = false;
+        lastTs = now;
+      } else {
+        intro.phase = 'hold';
+        intro.t0 = now;
+      }
+    }
+  }
+}
+
+function frame(now) {
+  if (!intro.t0) intro.t0 = now;
+  if (!lastTs) lastTs = now;
+  colonDim = Math.floor(now / 500) % 2 === 1;
+  if (intro.active) tickIntro(now);
+  else if (anim) {
+    const u = Math.min(1, (now - anim.t0) / anim.dur);
+    time = mod(anim.from + anim.delta * easeIO(u));
+    if (u >= 1) anim = null;
+  } else if (playing && !dragging) {
+    const dt = Math.min(48, now - lastTs);
+    time = mod(time + dt * MIN_PER_MS);
+  }
+  lastTs = now;
+  updateChrome(now);
+  renderScene(now);
+  requestAnimationFrame(frame);
+}
+
+const chatToggle = document.getElementById('chatToggle');
+const chatForm = document.getElementById('chatForm');
+const chatInput = document.getElementById('chatInput');
+const chatSend = document.getElementById('chatSend');
+const chatClose = document.getElementById('chatClose');
+const replyClip = document.getElementById('replyClip');
+const replyBubble = document.getElementById('replyBubble');
+const replyText = document.getElementById('replyText');
+let chatOpen = false;
+let typeGen = 0;
+let bubbleHideTimer = 0;
+
+function scheduleHideReplyBubble(ms) {
+  clearTimeout(bubbleHideTimer);
+  bubbleHideTimer = setTimeout(() => {
+    bubbleHideTimer = 0;
+    hideReplyBubble();
+  }, ms);
+}
+const chatHistory = [];
+
+function heroAnchor(orb, pose) {
+  const unit = pxSize / HI;
+  const floorY = FLOOR * pxSize;
+  const lie = pose === 'sleep' || pose === 'dream' || pose === 'phonebed';
+  const sit = pose === 'type' || pose === 'alarm';
+  if (lie) {
+    const img = pose === 'phonebed' ? HERO.liePhone : HERO.lieSleep;
+    const h = ((img && img.naturalHeight) || 31) * HERO_SCALE * unit;
+    const w = ((img && img.naturalWidth) || 67) * HERO_SCALE * unit;
+    return { x: orb.x, y: floorY - 10 * pxSize - h, w: w, h: h, kind: 'lie' };
+  }
+  const img = sit ? HERO.sit : HERO.stand;
+  const h = ((img && img.naturalHeight) || 48) * HERO_SCALE * unit;
+  const w = ((img && img.naturalWidth) || 37) * HERO_SCALE * unit;
+  return { x: orb.x, y: floorY - h, w: w, h: h, kind: sit ? 'sit' : 'stand' };
+}
+
+function bubbleFits(left, top, bw, bh, cx, cy, r) {
+  const pad = 3;
+  const pts = [
+    [left, top], [left + bw, top], [left, top + bh], [left + bw, top + bh]
+  ];
+  return pts.every(([px, py]) => {
+    const dx = px - cx, dy = py - cy;
+    return dx * dx + dy * dy <= (r - pad) * (r - pad);
+  });
+}
+
+function layoutReplyBubble(orb) {
+  if (!replyClip) return;
+  const inset = Math.max(8, orb.r * 0.045);
+  const r = orb.r - inset;
+  replyClip.style.clipPath = 'circle(' + r + 'px at ' + orb.x + 'px ' + orb.y + 'px)';
+  if (!replyBubble || replyBubble.hidden) return;
+
+  const pose = poseFor(time);
+  const hero = heroAnchor(orb, pose);
+  replyBubble.style.maxWidth = Math.max(88, Math.min(168, r * 0.62)) + 'px';
+  const bw = Math.max(replyBubble.offsetWidth || 0, 56);
+  const bh = Math.max(replyBubble.offsetHeight || 0, 28);
+  const gap = 8;
+  const candidates = [];
+  if (hero.kind === 'lie') {
+    candidates.push({ left: hero.x - bw * 0.5, top: hero.y - gap - 8 - bh, tail: 's' });
+    candidates.push({ left: hero.x - bw * 0.15, top: hero.y - gap - 8 - bh, tail: 'sw' });
+    candidates.push({ left: hero.x - bw + hero.w * 0.2, top: hero.y - gap - 8 - bh, tail: 'se' });
+    candidates.push({ left: hero.x + hero.w * 0.2, top: hero.y, tail: 'w' });
+    candidates.push({ left: hero.x - hero.w * 0.2 - bw, top: hero.y, tail: 'e' });
+  } else {
+    const y1 = hero.y + Math.min(hero.h * 0.2, 26);
+    const y2 = hero.y + Math.min(hero.h * 0.38, 52);
+    candidates.push({ left: hero.x + hero.w * 0.42 + 6, top: y1, tail: 'w' });
+    candidates.push({ left: hero.x - hero.w * 0.42 - 6 - bw, top: y1, tail: 'e' });
+    candidates.push({ left: hero.x + hero.w * 0.42 + 6, top: y2, tail: 'w' });
+    candidates.push({ left: hero.x - hero.w * 0.42 - 6 - bw, top: y2, tail: 'e' });
+    candidates.push({ left: hero.x - bw * 0.35, top: hero.y - gap - 8 - bh, tail: 's' });
+  }
+
+  let chosen = null;
+  for (let i = 0; i < candidates.length; i++) {
+    const c = candidates[i];
+    if (bubbleFits(c.left, c.top, bw, bh, orb.x, orb.y, r)) {
+      chosen = c;
+      break;
+    }
+  }
+  if (!chosen) {
+    chosen = candidates[0];
+    const cx = chosen.left + bw / 2;
+    const cy = chosen.top + bh / 2;
+    const dx = cx - orb.x, dy = cy - orb.y;
+    const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+    const maxD = Math.max(24, r - Math.max(bw, bh) * 0.45);
+    if (dist > maxD) {
+      const s = maxD / dist;
+      chosen = {
+        left: orb.x + dx * s - bw / 2,
+        top: orb.y + dy * s - bh / 2,
+        tail: chosen.tail
+      };
+    }
+  }
+  replyBubble.style.left = chosen.left + 'px';
+  replyBubble.style.top = chosen.top + 'px';
+  replyBubble.className = 'reply-bubble tail-' + chosen.tail;
+}
+
+function showReplyBubble() {
+  clearTimeout(bubbleHideTimer);
+  bubbleHideTimer = 0;
+  if (!replyBubble) return;
+  replyBubble.hidden = false;
+  layoutReplyBubble(orbGeom());
+}
+
+function hideReplyBubble() {
+  typeGen++;
+  clearTimeout(bubbleHideTimer);
+  bubbleHideTimer = 0;
+  if (!replyBubble) return;
+  replyBubble.hidden = true;
+  if (replyText) replyText.textContent = '';
+}
+
+function openBoardChat() {
+  if (chatOpen) return;
+  chatOpen = true;
+  chatForm.hidden = false;
+  chatToggle.setAttribute('aria-expanded', 'true');
+  setTimeout(() => chatInput.focus(), 0);
+}
+
+function closeBoardChat() {
+  if (!chatOpen) return;
+  chatOpen = false;
+  chatForm.hidden = true;
+  chatToggle.setAttribute('aria-expanded', 'false');
+  hideReplyBubble();
+  chatToggle.focus();
+}
+
+function toggleBoardChat() {
+  if (chatOpen) closeBoardChat();
+  else openBoardChat();
+}
+
+async function resolveAskUrl() {
+  if (location.protocol === 'http:' && (location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
+    return '/ask';
+  }
+  try {
+    const res = await fetch('ask-endpoint.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) return '';
+    const data = await res.json();
+    const url = data && typeof data.url === 'string' ? data.url.trim().replace(/\/+$/, '') : '';
+    if (!url || url.indexOf('https://') !== 0) return '';
+    return url + '/ask';
+  } catch (err) {
+    return '';
+  }
+}
+
+async function askModel(prompt, history) {
+  if (typeof window.CAKE_ASK === 'function') {
+    return await window.CAKE_ASK(prompt, history);
+  }
+  const askUrl = await resolveAskUrl();
+  if (!askUrl) {
+    return '服务没开，等电脑上的转发开着再聊。';
+  }
+  try {
+    const res = await fetch(askUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: prompt, history: history })
+    });
+    if (!res.ok) throw new Error('ask failed');
+    const data = await res.json();
+    if (data && data.reply != null && String(data.reply).trim()) {
+      return String(data.reply);
+    }
+    return '这会儿没回上。';
+  } catch (err) {
+    return '服务没开，等电脑上的转发开着再聊。';
+  }
+}
+
+function sleepMs(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function typeWriter(el, text) {
+  const s = String(text || '');
+  const gen = ++typeGen;
+  el.textContent = '';
+  showReplyBubble();
+  for (let i = 0; i < s.length; i++) {
+    if (gen !== typeGen) return;
+    el.textContent = s.slice(0, i + 1) + '▍';
+    layoutReplyBubble(orbGeom());
+    const ch = s.charAt(i);
+    const heavy = ch.charCodeAt(0) > 127 || /[。！？，、；：]/.test(ch);
+    await sleepMs(heavy ? 42 : 26);
+  }
+  if (gen !== typeGen) return;
+  el.textContent = s;
+  layoutReplyBubble(orbGeom());
+  scheduleHideReplyBubble(3000);
+}
+
+const EGG_LINES = {
+  board: ['这板书，下课前得拍一张。', '这几个公式，晚上还得再看。', '写得还行，先留着吧。'],
+  desk: ['桌上这堆，看起来乱，我有数。', '那本笔记一会儿得收好。', '水杯呢……就在边上。'],
+  monitor: ['再看一眼就好……这已经是第几眼了。', '先别关，页还留着。', '屏幕再亮下去，眼睛要抗议了。'],
+  window: ['风景倒是挺好，千万别坐过站。', '再过两站就该起身了。', '窗外倒是安静，车里有点晃。'],
+  phone: ['再刷一条就睡。', '这条看完就放下去。', '亮度再调暗一点。'],
+  clock: ['再响一次我真的起。', '再给我五分钟就好。', '明天不许再把铃按掉。'],
+  bed: ['再躺五分钟，就五分钟。', '被子还是这个温度刚好。', '枕头这边更舒服一点。']
+};
+const eggCursor = {};
+
+function hitWrapped(wx, wy, x, y, w, h) {
+  if (wy < y || wy >= y + h) return false;
+  for (let i = 0; i < 3; i++) {
+    const off = (i - 1) * WORLD_W;
+    if (wx >= x + off && wx < x + w + off) return true;
+  }
+  return false;
+}
+function eggRects() {
+  const out = [];
+  const pose = poseFor(time);
+  const hx = worldX(time);
+  if (pose === 'phonebed') {
+    out.push({ id: 'phone', x: hx - 16, y: FLOOR - 24, w: 12, h: 10 });
+  }
+  if (pose === 'sleep' || pose === 'alarm') {
+    out.push({ id: 'clock', x: hx + 38, y: FLOOR - 32, w: 24, h: 24 });
+  }
+  if (pose === 'type') {
+    out.push({ id: 'monitor', x: hx + 14, y: FLOOR - 36, w: 24, h: 20 });
+    out.push({ id: 'desk', x: hx - 8, y: FLOOR - 20, w: 58, h: 20 });
+  }
+  if (pose === 'sleep' || pose === 'dream' || pose === 'alarm' || pose === 'phonebed') {
+    out.push({ id: 'bed', x: hx - 38, y: FLOOR - 20, w: 76, h: 20 });
+  }
+  for (let x = 3700; x < 5200; x += 80) {
+    if (((x / 80) | 0) % 2 === 0) out.push({ id: 'board', x: x + 46, y: 8, w: 28, h: 24 });
+    out.push({ id: 'desk', x: x + 10, y: FLOOR - 22, w: 28, h: 18 });
+  }
+  const buses = [[2680, 3600], [5280, 6000]];
+  for (let b = 0; b < buses.length; b++) {
+    const x0 = buses[b][0], x1 = buses[b][1];
+    for (let x = x0 + 6; x < x1 - 10; x += 78) {
+      out.push({ id: 'window', x: x, y: 8, w: 48, h: 28 });
+    }
+  }
+  return out;
+}
+function inGlass(cssX, cssY, orb) {
+  const inset = Math.max(8, orb.r * 0.045);
+  const dx = cssX - orb.x, dy = cssY - orb.y;
+  const rr = orb.r - inset;
+  return dx * dx + dy * dy <= rr * rr;
+}
+function hitEggAt(cssX, cssY) {
+  const orb = orbGeom();
+  if (!inGlass(cssX, cssY, orb)) return null;
+  const wx = worldX(time) + (cssX - orb.x) / pxSize;
+  const wy = cssY / pxSize;
+  const rects = eggRects();
+  for (let i = 0; i < rects.length; i++) {
+    const r = rects[i];
+    if (hitWrapped(wx, wy, r.x, r.y, r.w, r.h)) return r.id;
+  }
+  return null;
+}
+function triggerEgg(id) {
+  const lines = EGG_LINES[id];
+  if (!lines || !lines.length) return;
+  const i = eggCursor[id] || 0;
+  eggCursor[id] = (i + 1) % lines.length;
+  typeWriter(replyText, lines[i]);
+}
+
+chatToggle.addEventListener('click', (e) => {
+  e.stopPropagation();
+  toggleBoardChat();
+});
+chatClose.addEventListener('click', (e) => {
+  e.stopPropagation();
+  closeBoardChat();
+});
+chatForm.addEventListener('pointerdown', (e) => e.stopPropagation());
+chatForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const text = (chatInput.value || '').trim();
+  if (!text || chatSend.disabled) return;
+  chatInput.value = '';
+  chatSend.disabled = true;
+  chatHistory.push({ role: 'user', content: text });
+  showReplyBubble();
+  replyText.textContent = '……';
+  layoutReplyBubble(orbGeom());
+  try {
+    const reply = await askModel(text, chatHistory.slice());
+    const body = String(reply || '（没有收到回复）');
+    await typeWriter(replyText, body);
+    chatHistory.push({ role: 'assistant', content: body });
+  } catch (err) {
+    await typeWriter(replyText, '这次没有回答成功，稍后再试一次。');
+  } finally {
+    chatSend.disabled = false;
+    if (chatOpen) chatInput.focus();
+  }
+});
+
+function cancelIntro(keep) {
+  if (!intro.active) return;
+  intro.active = false;
+  stageInner.style.opacity = '1';
+  if (!keep) time = 7 * 60 + 30;
+}
+
+function jumpTo(target) {
+  cancelIntro(true);
+  let delta = target - mod(time);
+  if (delta > 720) delta -= 1440;
+  if (delta < -720) delta += 1440;
+  anim = { from: mod(time), delta, t0: performance.now(), dur: 760 };
+}
+
+function setFromPointer(clientX) {
+  const rect = stageInner.getBoundingClientRect();
+  const x = clientX - rect.left - dragDx;
+  const r = Math.max(40, rect.height * 0.385);
+  const pad = r + 8;
+  const span = Math.max(1, rect.width - pad * 2);
+  const u = Math.max(0, Math.min(1, (x - pad) / span));
+  time = u * 1439.999;
+}
+
+let dragMoved = false;
+let dragStartX = 0;
+let dragStartY = 0;
+let eggDownId = null;
+const DRAG_CLICK_PX = 6;
+
+stageInner.addEventListener('pointerdown', (e) => {
+  const rect = stageInner.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  const o = orbGeom();
+  const dx = x - o.x, dy = y - o.y;
+  if (dx * dx + dy * dy <= (o.r + 10) * (o.r + 10)) {
+    dragging = true;
+    dragDx = dx;
+    dragMoved = false;
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+    eggDownId = inGlass(x, y, o) ? hitEggAt(x, y) : null;
+    anim = null;
+    cancelIntro(true);
+    stageInner.classList.add('dragging');
+    stageInner.setPointerCapture(e.pointerId);
+  }
+});
+stageInner.addEventListener('pointermove', (e) => {
+  const rect = stageInner.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  if (dragging) {
+    const mx = e.clientX - dragStartX;
+    const my = e.clientY - dragStartY;
+    if (!dragMoved && mx * mx + my * my > DRAG_CLICK_PX * DRAG_CLICK_PX) dragMoved = true;
+    if (dragMoved) setFromPointer(e.clientX);
+    return;
+  }
+  const o = orbGeom();
+  const dx = x - o.x, dy = y - o.y;
+  const onOrb = dx * dx + dy * dy <= (o.r + 8) * (o.r + 8);
+  stageInner.classList.toggle('on-orb', onOrb);
+  stageInner.classList.toggle('on-egg', !!(onOrb && hitEggAt(x, y)));
+});
+function endDrag(e) {
+  if (!dragging) return;
+  const fired = !dragMoved && eggDownId;
+  const id = eggDownId;
+  dragging = false;
+  dragDx = 0;
+  dragMoved = false;
+  eggDownId = null;
+  stageInner.classList.remove('dragging');
+  if (fired) triggerEgg(id);
+  if (e) {
+    const rect = stageInner.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const o = orbGeom();
+    const dx = x - o.x, dy = y - o.y;
+    const onOrb = dx * dx + dy * dy <= (o.r + 8) * (o.r + 8);
+    stageInner.classList.toggle('on-orb', onOrb);
+    stageInner.classList.toggle('on-egg', !!(onOrb && hitEggAt(x, y)));
+  }
+}
+stageInner.addEventListener('pointerup', endDrag);
+stageInner.addEventListener('pointercancel', endDrag);
+
+stageInner.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  cancelIntro(true);
+  anim = null;
+  let dy = e.deltaY;
+  if (e.deltaMode === 1) dy *= 18;
+  else if (e.deltaMode === 2) dy *= cssH;
+  time = mod(time + dy * 0.09);
+}, { passive: false });
+
+chips.forEach((chip) => {
+  chip.addEventListener('click', () => {
+    ensureAudio();
+    jumpTo(parseInt(chip.dataset.min, 10));
+  });
+});
+
+btnSound.addEventListener('click', () => {
+  const awaiting = soundOn && !audioLive();
+  if (!awaiting) soundOn = !soundOn;
+  renderToggles();
+  ensureAudio();
+  if (audio.ctx && audio.master) {
+    const t = audio.ctx.currentTime;
+    audio.master.gain.cancelScheduledValues(t);
+    audio.master.gain.setValueAtTime(Math.max(0.0001, audio.master.gain.value), t);
+    audio.master.gain.linearRampToValueAtTime(soundOn ? 0.9 : 0.0001, t + 0.06);
+    if (soundOn) audio.ctx.resume().then(() => setBed(beatAt(time).beat.bed));
+  }
+});
+btnLoop.addEventListener('click', () => {
+  if (intro.active) {
+    cancelIntro(false);
+    playing = true;
+  } else {
+    playing = !playing;
+  }
+  renderToggles();
+  ensureAudio();
+});
+
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && chatOpen) {
+    e.preventDefault();
+    closeBoardChat();
+    return;
+  }
+  const typing = e.target && (e.target.closest && e.target.closest('#chatForm, #chatInput') || e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable);
+  if (typing) return;
+  const k = e.key;
+  if (k === ' ' || k === 'ArrowLeft' || k === 'ArrowRight' || k === 'm' || k === 'M') e.preventDefault();
+  else return;
+  if ((k === ' ' || k === 'm' || k === 'M') && e.repeat) return;
+  ensureAudio();
+  if (k === 'ArrowLeft' || k === 'ArrowRight') {
+    cancelIntro(true);
+    anim = null;
+    time = mod(time + (k === 'ArrowRight' ? 1 : -1));
+  } else if (k === ' ') {
+    if (intro.active) {
+      cancelIntro(false);
+      playing = false;
+    } else playing = !playing;
+    renderToggles();
+  } else {
+    soundOn = !soundOn;
+    renderToggles();
+    if (audio.ctx) {
+      const t = audio.ctx.currentTime;
+      audio.master.gain.cancelScheduledValues(t);
+      audio.master.gain.setValueAtTime(Math.max(0.0001, audio.master.gain.value), t);
+      audio.master.gain.linearRampToValueAtTime(soundOn ? 0.9 : 0.0001, t + 0.06);
+      if (soundOn) audio.ctx.resume().then(() => setBed(beatAt(time).beat.bed));
+    }
+  }
+});
+
+window.addEventListener('pointerdown', () => { if (soundOn) ensureAudio(); }, { passive: true });
+window.addEventListener('touchstart', () => { if (soundOn) ensureAudio(); }, { passive: true });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && soundOn && audio.ctx) {
+    audio.ctx.resume().then(() => { if (soundOn) setBed(beatAt(time).beat.bed); }).catch(() => {});
+  }
+});
+
+let audio = { ctx: null, master: null, dry: null, send: null, noise: null, kind: null, stopBed: null };
+function ensureAudio() {
+  if (!soundOn) return;
+  try {
+    if (!audio.ctx) setupAudio();
+    if (!audio.ctx) return;
+    const start = () => { if (soundOn) setBed(beatAt(time).beat.bed); };
+    if (audio.ctx.state === 'suspended' || audio.ctx.state === 'interrupted') {
+      audio.ctx.resume().then(start).catch(() => {});
+    } else {
+      start();
+    }
+  } catch (e) {}
+}
+function setupAudio() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  const ctx = new AC();
+  const master = ctx.createGain();
+  master.gain.value = soundOn ? 0.9 : 0.0001;
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -16;
+  comp.knee.value = 14;
+  comp.ratio.value = 2.4;
+  comp.attack.value = 0.01;
+  comp.release.value = 0.22;
+  master.connect(comp).connect(ctx.destination);
+  const dry = ctx.createGain();
+  dry.gain.value = 0.9;
+  dry.connect(master);
+  const conv = ctx.createConvolver();
+  conv.buffer = makeImpulse(ctx, 1.6, 2.5);
+  const rev = ctx.createGain();
+  rev.gain.value = 0.32;
+  rev.connect(master);
+  const send = ctx.createGain();
+  send.connect(conv).connect(rev);
+  const noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+  const nd = noise.getChannelData(0);
+  for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  audio = { ctx, master, dry, send, noise, kind: null, stopBed: null };
+}
+function makeImpulse(ctx, seconds, decay) {
+  const rate = ctx.sampleRate;
+  const len = (rate * seconds) | 0;
+  const impulse = ctx.createBuffer(2, len, rate);
+  for (let c = 0; c < 2; c++) {
+    const data = impulse.getChannelData(c);
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+  }
+  return impulse;
+}
+function mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+function envGain(ctx, dest, time, vel, a, d) {
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, time);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vel), time + a);
+  g.gain.exponentialRampToValueAtTime(0.0001, time + d);
+  g.connect(dest);
+  return g;
+}
+function tone(dest, time, freq, dur, vel, type) {
+  const ctx = audio.ctx;
+  const o = ctx.createOscillator();
+  o.type = type || 'sine';
+  o.frequency.setValueAtTime(freq, time);
+  const g = envGain(ctx, dest, time, vel, 0.012, dur);
+  o.connect(g);
+  o.start(time);
+  o.stop(time + dur + 0.03);
+}
+function rhodes(dest, time, freq, dur, vel) {
+  const ctx = audio.ctx;
+  const o = ctx.createOscillator();
+  const mod = ctx.createOscillator();
+  const mg = ctx.createGain();
+  o.type = 'sine';
+  mod.type = 'sine';
+  o.frequency.setValueAtTime(freq, time);
+  mod.frequency.setValueAtTime(freq * 2, time);
+  mg.gain.setValueAtTime(freq * 0.7, time);
+  mg.gain.exponentialRampToValueAtTime(freq * 0.04, time + dur);
+  mod.connect(mg).connect(o.frequency);
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(1900, time);
+  filter.frequency.exponentialRampToValueAtTime(520, time + dur);
+  const g = envGain(ctx, filter, time, vel, 0.015, dur);
+  filter.connect(dest);
+  o.connect(g);
+  o.start(time); mod.start(time);
+  o.stop(time + dur + 0.04); mod.stop(time + dur + 0.04);
+}
+function piano(dest, time, freq, dur, vel) {
+  const ctx = audio.ctx;
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(2200, time);
+  filter.frequency.exponentialRampToValueAtTime(700, time + Math.min(dur, 1.4));
+  filter.connect(dest);
+  const g = envGain(ctx, filter, time, vel, 0.018, dur);
+  [1, 2, 3, 4].forEach((h, i) => {
+    const o = ctx.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(freq * h, time);
+    const hg = ctx.createGain();
+    hg.gain.value = [1, 0.38, 0.16, 0.07][i];
+    o.connect(hg).connect(g);
+    o.start(time);
+    o.stop(time + dur + 0.04);
+  });
+}
+function hat(dest, time, vel) {
+  const ctx = audio.ctx;
+  const src = ctx.createBufferSource();
+  src.buffer = audio.noise;
+  const hp = ctx.createBiquadFilter();
+  hp.type = 'highpass';
+  hp.frequency.value = 6500;
+  const g = envGain(ctx, dest, time, vel, 0.002, 0.045);
+  src.connect(hp).connect(g);
+  src.start(time);
+  src.stop(time + 0.06);
+}
+function kick(dest, time, vel) {
+  const ctx = audio.ctx;
+  const o = ctx.createOscillator();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(148, time);
+  o.frequency.exponentialRampToValueAtTime(48, time + 0.12);
+  const g = envGain(ctx, dest, time, vel, 0.004, 0.2);
+  o.connect(g);
+  o.start(time);
+  o.stop(time + 0.22);
+}
+function startLoopNoise(dest, freq, q, gain, rate, depth) {
+  const ctx = audio.ctx;
+  const src = ctx.createBufferSource();
+  src.buffer = audio.noise;
+  src.loop = true;
+  const f = ctx.createBiquadFilter();
+  f.type = 'bandpass';
+  f.frequency.value = freq;
+  f.Q.value = q;
+  const g = ctx.createGain();
+  g.gain.value = gain;
+  const lfo = ctx.createOscillator();
+  const lg = ctx.createGain();
+  lfo.frequency.value = rate;
+  lg.gain.value = depth;
+  lfo.connect(lg).connect(g.gain);
+  src.connect(f).connect(g).connect(dest);
+  src.start();
+  lfo.start();
+  return () => {
+    const t = ctx.currentTime;
+    g.gain.cancelScheduledValues(t);
+    g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), t);
+    g.gain.linearRampToValueAtTime(0.0001, t + 0.4);
+    try { src.stop(t + 0.45); lfo.stop(t + 0.45); } catch (e) {}
+  };
+}
+
+function startBed(kind) {
+  const ctx = audio.ctx;
+  const bus = ctx.createGain();
+  bus.gain.setValueAtTime(0.0001, ctx.currentTime);
+  bus.gain.linearRampToValueAtTime(1, ctx.currentTime + 0.55);
+  bus.connect(audio.dry);
+  bus.connect(audio.send);
+  const extras = [];
+  let step = 0.5;
+  let cursor = ctx.currentTime + 0.06;
+  let index = 0;
+  const patterns = {
+    box: { bpm: 76, kind: 'melody', notes: [0, 2, 4, 7, 4, 2, 0, null, 7, 4, 2, 4, 0, null, 4, 2], root: 79, scale: [0, 2, 4, 7, 9], wave: 'triangle', vel: 0.05, dur: 0.34 },
+    wood: { bpm: 64, kind: 'melody', notes: [0, null, 2, 4, null, 2, 0, null, 4, 2, null, 0], root: 64, scale: [0, 2, 3, 7, 9], wave: 'sine', vel: 0.06, dur: 0.55 },
+    epiano: { bpm: 60, kind: 'chords', chords: [[60, 64, 67, 71], [57, 60, 64, 67], [65, 69, 72, 76], [62, 67, 71, 74]], voice: 'rhodes', vel: 0.045, dur: 2.4 },
+    piano: { bpm: 52, kind: 'chords', chords: [[53, 57, 60, 64], [48, 55, 60, 64], [57, 60, 64, 67], [50, 57, 60, 65]], voice: 'piano', vel: 0.05, dur: 3.2 },
+    harp: { bpm: 56, kind: 'arp', chords: [[60, 64, 67, 71], [57, 60, 64, 67], [65, 69, 72, 76], [62, 65, 69, 72]], vel: 0.04, dur: 1.1 },
+    dream: { bpm: 48, kind: 'melody', notes: [0, null, null, 4, null, 7, null, null, 2, null, 4, null], root: 84, scale: [0, 2, 4, 7, 9], wave: 'sine', vel: 0.035, dur: 1.8 },
+    pad: { bpm: 46, kind: 'chords', chords: [[48, 55, 60, 62], [46, 53, 58, 62], [48, 55, 60, 67]], voice: 'piano', vel: 0.04, dur: 4.2 },
+    lofi: { bpm: 74, kind: 'lofi', chords: [[57, 60, 64, 67], [53, 57, 60, 64], [55, 59, 62, 65], [48, 55, 59, 64]], vel: 0.04 },
+    jazz: { bpm: 78, kind: 'jazz', chords: [[62, 65, 69, 72, 76], [55, 59, 62, 65, 69], [60, 64, 67, 71], [57, 60, 64, 67, 71]], vel: 0.04 },
+    subway: { bpm: 86, kind: 'subway', chords: [[57, 60, 64, 67], [53, 57, 60, 65], [55, 58, 62, 65]], vel: 0.035 }
+  };
+  const P = patterns[kind] || patterns.piano;
+  if (kind === 'subway') extras.push(startLoopNoise(bus, 280, 0.7, 0.018, 0.18, 0.01));
+  if (kind === 'lofi') extras.push(startLoopNoise(bus, 1800, 0.4, 0.006, 3.5, 0.004));
+
+  function schedule(t0, i) {
+    if (P.kind === 'melody') {
+      const n = P.notes[i % P.notes.length];
+      if (n == null) return;
+      const midi = P.root + P.scale[n % P.scale.length] + (n > 4 ? 12 : 0);
+      tone(bus, t0, mtof(midi), P.dur, P.vel, P.wave);
+    } else if (P.kind === 'chords') {
+      const chord = P.chords[i % P.chords.length];
+      chord.forEach((m, k) => {
+        const fn = P.voice === 'rhodes' ? rhodes : piano;
+        fn(bus, t0 + k * 0.025, mtof(m), P.dur, P.vel, null);
+      });
+    } else if (P.kind === 'arp') {
+      const chord = P.chords[Math.floor(i / 4) % P.chords.length];
+      const m = chord[i % chord.length] + (i % 8 > 5 ? 12 : 0);
+      tone(bus, t0, mtof(m), P.dur, P.vel, 'triangle');
+    } else if (P.kind === 'lofi') {
+      const beat = 60 / P.bpm;
+      const chord = P.chords[Math.floor(i / 8) % P.chords.length];
+      if (i % 8 === 0) chord.forEach((m, k) => rhodes(bus, t0 + k * 0.02, mtof(m), beat * 7.2, P.vel));
+      if (i % 2 === 0) hat(bus, t0, i % 4 === 0 ? 0.025 : 0.016);
+      if (i % 8 === 0 || i % 8 === 5) kick(bus, t0, 0.09);
+    } else if (P.kind === 'jazz') {
+      const beat = 60 / P.bpm;
+      const chord = P.chords[Math.floor(i / 8) % P.chords.length];
+      const swung = (i % 2) ? beat * 0.62 : 0;
+      const when = t0 + swung * 0; // timing encoded by caller via step pairs
+      if (i % 8 === 0) {
+        chord.forEach((m, k) => rhodes(bus, t0 + k * 0.018, mtof(m), beat * 3.6, P.vel * 0.9));
+        piano(bus, t0, mtof(chord[0] - 12), beat * 1.4, 0.06);
+      }
+      if (i % 2 === 0) hat(bus, t0, 0.02);
+      else hat(bus, t0 + beat * 0.18, 0.012);
+      if (i % 8 === 4) piano(bus, t0, mtof(chord[0] - 12), beat * 1.2, 0.05);
+    } else if (P.kind === 'subway') {
+      const beat = 60 / P.bpm;
+      const chord = P.chords[Math.floor(i / 8) % P.chords.length];
+      if (i % 8 === 0) chord.forEach((m, k) => rhodes(bus, t0 + k * 0.03, mtof(m + 12), beat * 6, P.vel));
+      if (i % 4 === 0) tone(bus, t0, mtof(chord[0] - 12), 0.18, 0.03, 'sine');
+    }
+  }
+
+  const timer = setInterval(() => {
+    if (!audio.ctx) return;
+    const horizon = ctx.currentTime + 0.28;
+    const beat = 60 / P.bpm;
+    step = (P.kind === 'chords' || P.kind === 'pad') ? beat * 4
+      : (P.kind === 'arp') ? beat / 2
+      : (P.kind === 'melody') ? beat / 2
+      : beat / 2;
+    if (P.kind === 'pad') step = beat * 4;
+    while (cursor < horizon) {
+      schedule(cursor, index);
+      cursor += step;
+      index++;
+    }
+  }, 90);
+
+  return () => {
+    clearInterval(timer);
+    const t = ctx.currentTime;
+    bus.gain.cancelScheduledValues(t);
+    bus.gain.setValueAtTime(Math.max(0.0001, bus.gain.value), t);
+    bus.gain.linearRampToValueAtTime(0.0001, t + 0.65);
+    extras.forEach((fn) => fn());
+    setTimeout(() => { try { bus.disconnect(); } catch (e) {} }, 800);
+  };
+}
+
+function setBed(kind) {
+  if (!soundOn) return;
+  if (!audio.ctx || audio.ctx.state !== 'running') return;
+  if (audio.kind === kind) { updateSoundHint(); return; }
+  if (audio.stopBed) audio.stopBed();
+  audio.stopBed = startBed(kind);
+  audio.kind = kind;
+  updateSoundHint();
+}
+
+paintWorld();
+resize();
+renderToggles();
+const boot = beatAt(intro.active ? (7 * 60 + 11) : time);
+sceneVal.textContent = boot.beat.scene;
+shownBeat = boot.idx;
+new ResizeObserver(() => resize()).observe(stageInner);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
